@@ -92,6 +92,8 @@ article img { height: auto; max-width: 100%; }
 .topic-grid h3 { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin: 0 0 .5rem; font: 400 1.85rem/1.15 var(--paribus-serif); }
 .topic-grid h3 span { font: .95rem system-ui, sans-serif; color: var(--accent); }
 .topic-grid p { margin: 0; color: #46534a; font-size: .88rem; }
+.home-issue-note { margin: 1.1rem 0 0; color: #46534a; font-size: .875rem; }
+.home-issue-note a { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
 .home-footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); padding-block: 1.2rem; color: #46534a; }
 
 @media (max-width: 800px) {

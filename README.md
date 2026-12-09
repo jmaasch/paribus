@@ -6,6 +6,7 @@
 networks (CP-nets). It includes a Python reimplementation of the C++ library [GenCPnet](https://github.com/nmattei/GenCPnet) for random generation of CP-nets, exact counting of DAGs and complete CP-nets, and dominance-query sampling.
 CRISNER XML export and NetworkX/Matplotlib plotting work with the shared model.
 Paribus also provides outcome optimization, dominance testing, and consistent ranking.
+[Documentation](https://jmaasch.github.io/paribus/)
 
 Boutilier, Brafman, Domshlak, Hoos, and Poole formalized CP-nets as a way to
 represent qualitative preferences *ceteris paribus*, meaning all other
@@ -352,6 +353,20 @@ The observations below refer to GenCPnet 0.70 at commit
   [Upstream CLI](https://github.com/nmattei/GenCPnet/blob/abadff0011c971a4190137e6cb625b54819cefb4/gencpnet/main.cc)
 
 ## Tests and attribution
+
+The documentation site builds from Sphinx sources in `docs/` and the notebooks
+in `tutorials/`. With the package installed, run these commands from the
+repository root to build and preview it.
+
+```bash
+python -m pip install -e . -r docs/requirements.txt
+python docs/build.py
+python -m http.server --bind 127.0.0.1 --directory docs/_build/html
+```
+
+The build executes the notebooks. To check external links separately, run
+`python docs/build.py linkcheck`. GitHub Actions builds pull request previews and
+deploys the site from `main` to [GitHub Pages](https://jmaasch.github.io/paribus/).
 
 Run the regression tests from the project directory after installation.
 [Unit test coverage and additional checks](unit_tests/README.md)

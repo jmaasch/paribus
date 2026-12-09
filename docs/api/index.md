@@ -1,0 +1,55 @@
+# API reference
+
+The tables list the implemented public interfaces. Signatures and descriptions are generated from the installed package.
+
+## CP-net model
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated/
+
+   paribus.CPNet
+   paribus.Outcome
+   paribus.DominanceQuery
+```
+
+## Analysis
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated/
+
+   paribus.analysis.forward_sweep
+   paribus.analysis.get_dominance
+   paribus.analysis.get_rank
+   paribus.analysis.dominance.DominanceResult
+   paribus.analysis.dominance.DominanceStatus
+```
+
+## GenCPnet generation and counts
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated/
+
+   paribus.gencpnet.CPNetGenerator
+   paribus.gencpnet.generate_cpnet
+   paribus.gencpnet.generate_dag
+   paribus.gencpnet.generate_outcome_pair
+   paribus.gencpnet.count_cpnets
+   paribus.gencpnet.count_dags
+```
+
+## XML and plotting
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated/
+
+   paribus.io.preference_xml
+   paribus.io.query_xml
+   paribus.io.write_preference_xml
+   paribus.io.write_query_xml
+   paribus.plot.dependency_layout
+   paribus.plot.draw_cpnet
+```

@@ -1,0 +1,61 @@
+{% extends "!page.html" %}
+
+{% block body %}
+{% if pagename == "index" %}
+<div class="paribus-home">
+  <a class="home-skip" href="#content">Skip to content</a>
+  <header class="home-header">
+    <a class="wordmark" href="{{ pathto('index') }}">paribus<span>.</span></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ pathto('tutorials/index') }}">Tutorials</a>
+      <a href="{{ pathto('api/index') }}">API reference</a>
+      <a href="https://github.com/jmaasch/paribus">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main id="content">
+    <section class="home-hero home-container">
+      <div class="hero-copy">
+        <h1>Reason about<br>preferences.</h1>
+        <p>Generate, analyze, and visualize conditional preference networks <span class="nowrap">in Python.</span></p>
+        <div class="hero-actions">
+          <a class="primary-link" href="{{ pathto('quickstart') }}">Get started <span aria-hidden="true">↗</span></a>
+          <a href="{{ pathto('api/index') }}">Explore the API <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="hero-figure" aria-label="Arrival time influences hotel preference">
+        <div class="figure-graph" aria-hidden="true">
+          <span class="graph-node">A</span>
+          <span class="graph-arrow"></span>
+          <span class="graph-node graph-node-hotel">H</span>
+        </div>
+        <div class="figure-rules">
+          <div><span>Morning arrival</span><span>Downtown ≻ Airport</span></div>
+          <div><span>Night arrival</span><span>Airport ≻ Downtown</span></div>
+        </div>
+        <figcaption>A conditional preference table for hotel location.</figcaption>
+      </figure>
+    </section>
+
+    <section class="home-topics home-container" aria-labelledby="docs-title">
+      <div class="section-heading">
+        <h2 id="docs-title">Documentation</h2>
+        <a href="{{ pathto('search') }}">Search the docs <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="topic-grid">
+        <a href="{{ pathto('tutorials/index') }}"><h3>Tutorials <span aria-hidden="true">↗</span></h3><p>Run the notebooks for optimization, dominance, and ranking.</p></a>
+        <a href="{{ pathto('guides') }}"><h3>How-to guides <span aria-hidden="true">↗</span></h3><p>Generate reproducible networks, test dominance, and export XML.</p></a>
+        <a href="{{ pathto('concepts') }}"><h3>CP-net concepts <span aria-hidden="true">↗</span></h3><p>Trace how local preferences induce comparisons between outcomes.</p></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="home-footer home-container">
+    <span>Paribus documentation</span>
+    <a href="https://github.com/jmaasch/paribus/blob/main/LICENSE">GPL-3.0 license</a>
+  </footer>
+</div>
+{% else %}
+{{ super() }}
+{% endif %}
+{% endblock body %}

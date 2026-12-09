@@ -4,7 +4,7 @@ A **conditional preference network**, or CP-net, represents qualitative preferen
 
 A **conditional preference table** (CPT) gives a preference order for each assignment of the variable's parents. Roots use an unconditional row. The package supports acyclic networks, strict local rankings, and missing rows in incomplete networks.
 
-![Travel example showing arrival preferences, conditional hotel preferences, and their induced outcome graph.](figures/cpnet-travel.png)
+![Travel example showing arrival preferences, conditional hotel preferences, and their induced outcome graph.](figures/cpnet.png)
 
 In the travel example, morning arrival is preferred to night arrival. With a morning arrival, downtown is the preferred hotel. With a night arrival, the airport hotel is preferred.
 

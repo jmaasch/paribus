@@ -30,25 +30,22 @@ variables are held fixed when comparing two values of a variable.
 
 ![Travel example. Panel A shows an arrow from arrival time to hotel location and their preference tables. Panel B shows arrows from less preferred to more preferred combinations of arrival time and hotel location.](docs/figures/cpnet.png)
 
-**Figure 1.** A travel CP-net redrawn from the supplied example. Arrival time
-is morning ($A_m$) or night ($A_n$). The hotel is downtown ($H_d$) or near the
-airport ($H_a$).
 
 - A **conditional preference network (CP-net)** consists of variables and their
   domains, a directed dependency graph, and a local preference table for each
   variable. An edge points from a parent to a variable whose local preferences
-  can depend on that parent. In Figure 1A, the edge from arrival time $A$ to
+  can depend on that parent. In Figure 2A, the edge from arrival time $A$ to
   hotel location $H$ indicates that the preferred hotel can depend on when
   the traveler arrives.
 - A **conditional preference table (CPT)** gives the preference order over a
   variable's values for each assignment of its parents in a complete CP-net.
-  A variable with no parents has one unconditional row. In Figure 1A,
+  A variable with no parents has one unconditional row. In Figure 2A,
   $A_m \succ A_n$ means morning is preferred to night. The table for $H$
   prefers downtown after a morning arrival and the airport after a night arrival.
 - An **induced preference graph** has one vertex per complete outcome, meaning
   an assignment of a value to every variable. Each edge represents an
   *improving flip* from one outcome to another. The flip changes one variable
-  to a value preferred by its CPT while keeping every other value fixed. In Figure 1B, the arrow from
+  to a value preferred by its CPT while keeping every other value fixed. In Figure 2B, the arrow from
   $A_n \land H_d$ to $A_n \land H_a$ changes only the hotel. Following improving
   arrows gives a dominance comparison even when the endpoints differ on more
   than one variable. [Boutilier et al., Section 5](https://jair.org/index.php/jair/article/download/10368/24811/19177#page=23).

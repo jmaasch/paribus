@@ -28,7 +28,7 @@ represent qualitative preferences *ceteris paribus*, meaning all other
 variables are held fixed when comparing two values of a variable.
 [*CP-nets: A Tool for Representing and Reasoning with Conditional Ceteris Paribus Preference Statements*, JAIR 21 (2004), 135–191](https://jair.org/index.php/jair/article/view/10368/24811).
 
-![Travel example. Panel A shows an arrow from arrival time to hotel location and their preference tables. Panel B shows arrows from less preferred to more preferred combinations of arrival time and hotel location.](docs/figures/cpnet-travel.png)
+![Travel example. Panel A shows an arrow from arrival time to hotel location and their preference tables. Panel B shows arrows from less preferred to more preferred combinations of arrival time and hotel location.](docs/figures/cpnet.png)
 
 **Figure 1.** A travel CP-net redrawn from the supplied example. Arrival time
 is morning ($A_m$) or night ($A_n$). The hotel is downtown ($H_d$) or near the

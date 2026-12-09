@@ -62,6 +62,7 @@ to every variable. Import the methods from `paribus.analysis`.
 | **How can I rank a given set of outcomes?** | Theorems 5–6 give a consistent total order for supplied outcomes in a complete acyclic CP-net. The paper gives an $O(nm^2)$ bound for $m$ outcomes over $n$ variables. Incomparable outcomes can appear in either order. [Section 4.1](https://jair.org/index.php/jair/article/download/10368/24811/19177#page=20) | `get_rank(net, candidates) -> tuple[Outcome, ...]` |
 | **What is the best outcome, possibly with some variables fixed?** | Visit variables in topological order and choose the best local value given the parents' assignments. Keep any supplied evidence fixed. This returns the unique optimum for a complete acyclic CP-net with strict local rankings. [Section 3.1](https://jair.org/index.php/jair/article/download/10368/24811/19177#page=14) | `forward_sweep(net, evidence=None) -> Outcome` |
 
+Build a nine-variable network by hand in the [custom travel CP-net tutorial](tutorials/custom_travel_cpnet.ipynb).
 See the [dominance and ranking tutorial](tutorials/dominance_and_rank.ipynb)
 and the [forward sweep tutorial](tutorials/forward_sweep.ipynb) for worked
 examples.

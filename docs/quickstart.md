@@ -35,4 +35,4 @@ print(dict(zip(best.variables, best.values)))
 
 The returned outcome assigns a value to every variable. This example uses complete conditional preference tables, the default for `generate_cpnet`. A seed lets you repeat the example in the same Python version.
 
-Continue with the [tutorial notebooks](tutorials/index), or see the [how-to guides](guides) for dominance queries, ranking, and XML export.
+Continue with [Tutorials](tutorials/index) for worked notebooks and examples of dominance queries, ranking, and XML export.

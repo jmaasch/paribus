@@ -8,7 +8,6 @@ Generate, analyze, and visualize conditional preference networks in Python.
 
 quickstart
 tutorials/index
-guides
 concepts
 api/index
 ```

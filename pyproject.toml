@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paribus"
+version = "0.1.0"
+description = "Model and generate acyclic conditional preference networks"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+dependencies = ["networkx>=3", "numpy>=1.24", "matplotlib>=3.6"]
+
+[project.scripts]
+paribus = "paribus.gencpnet.cli:main"
+cpnets = "paribus.gencpnet.cli:main"
+gencpnet = "paribus.gencpnet.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

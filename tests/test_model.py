@@ -1,0 +1,71 @@
+from unittest import TestCase
+from xml.etree import ElementTree as ET
+
+from paribus import CPNet, ConditionalPreferenceNetwork
+from paribus.analysis.dominance import compare, dominance
+from paribus.analysis.rank import linear_extension, optimal_outcomes, ordering_layers
+from paribus.builder import PreferenceStatement, build_cpnet
+from paribus.gencpnet import generate_cpnet, generate_outcome_pair
+from paribus.io import preference_xml, query_xml
+from paribus.plot import dependency_layout
+
+
+class SharedModel(TestCase):
+    def setUp(self):
+        self.domains = {"weather": ("sun", "rain"), "travel": ("walk", "bus", "bike")}
+        self.parents = {"travel": ("weather",)}
+        self.cpts = {
+            "weather": {(): ("sun", "rain")},
+            "travel": {("sun",): ("bike", "walk", "bus")},
+        }
+        self.net = CPNet(self.domains, self.parents, self.cpts)
+
+    def test_network_uses_one_immutable_source_of_truth(self):
+        self.cpts["travel"].clear()
+        self.domains["weather"] = ("rain",)
+        self.parents.clear()
+        graph = self.net.graph
+        graph.remove_edge("weather", "travel")
+        self.assertTrue(self.net.graph.has_edge("weather", "travel"))
+        self.assertEqual(self.net.parents["travel"], ("weather",))
+        self.assertEqual(self.net.cpts["travel"][("sun",)], ("bike", "walk", "bus"))
+        with self.assertRaises(TypeError):
+            self.net.cpts["travel"][("rain",)] = ("bus", "walk", "bike")
+        self.assertEqual(set(dependency_layout(self.net)), {"weather", "travel"})
+
+    def test_validation_reports_the_invalid_rule_or_dependency(self):
+        with self.assertRaisesRegex(ValueError, "acyclic"):
+            CPNet(self.domains, {"travel": ("weather",), "weather": ("travel",)})
+        with self.assertRaisesRegex(ValueError, "travel: invalid parent assignment"):
+            CPNet(self.domains, self.parents, {"travel": {("snow",): ("bus", "walk", "bike")}})
+        with self.assertRaisesRegex(ValueError, "travel.*ranking"):
+            CPNet(self.domains, self.parents, {"travel": {("sun",): ("walk", "bus", "bus")}})
+        with self.assertRaisesRegex(ValueError, "outside its domain"):
+            self.net.outcome({"weather": "rain", "travel": "car"})
+
+    def test_io_and_generator_use_the_shared_model(self):
+        outcome = self.net.outcome({"travel": "bike", "weather": "sun"})
+        self.assertEqual(outcome.variables, ("weather", "travel"))
+        self.assertEqual(outcome.values, ("sun", "bike"))
+        xml = ET.fromstring(preference_xml(self.net))
+        self.assertEqual(xml.findtext(".//CONDITION"), "weather=sun")
+        self.assertEqual(xml.findall("PREFERENCE-STATEMENT")[1].findtext("PREFERENCE"), "bike:walk")
+        generated = generate_cpnet(3, seed=12)
+        self.assertIs(type(generated), CPNet)
+        self.assertIs(ConditionalPreferenceNetwork, CPNet)
+        query = generate_outcome_pair(3, hamming_distance=1, seed=12)
+        self.assertEqual(query_xml(query, "net.xml"), query.query_xml("net.xml"))
+        self.assertEqual(query.better_outcome.values, query.better)
+
+    def test_planned_operations_have_explicit_placeholders(self):
+        better = self.net.outcome({"weather": "sun", "travel": "bike"})
+        worse = self.net.outcome({"weather": "sun", "travel": "bus"})
+        statement = PreferenceStatement("weather", {}, ("sun", "rain"))
+        with self.assertRaises(NotImplementedError):
+            build_cpnet(self.domains, self.parents, [statement])
+        for operation in (dominance, compare):
+            with self.subTest(operation=operation.__name__), self.assertRaises(NotImplementedError):
+                operation(self.net, better, worse)
+        for operation in (optimal_outcomes, ordering_layers, linear_extension):
+            with self.subTest(operation=operation.__name__), self.assertRaises(NotImplementedError):
+                operation(self.net, [better, worse])

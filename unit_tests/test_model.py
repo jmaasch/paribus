@@ -2,8 +2,8 @@ from unittest import TestCase
 from xml.etree import ElementTree as ET
 
 from paribus import CPNet, ConditionalPreferenceNetwork
-from paribus.analysis.dominance import compare, dominance
-from paribus.analysis.rank import linear_extension, optimal_outcomes, ordering_layers
+from paribus.analysis.dominance import compare
+from paribus.analysis.rank import optimal_outcomes, ordering_layers
 from paribus.builder import PreferenceStatement, build_cpnet
 from paribus.gencpnet import generate_cpnet, generate_outcome_pair
 from paribus.io import preference_xml, query_xml
@@ -63,9 +63,8 @@ class SharedModel(TestCase):
         statement = PreferenceStatement("weather", {}, ("sun", "rain"))
         with self.assertRaises(NotImplementedError):
             build_cpnet(self.domains, self.parents, [statement])
-        for operation in (dominance, compare):
-            with self.subTest(operation=operation.__name__), self.assertRaises(NotImplementedError):
-                operation(self.net, better, worse)
-        for operation in (optimal_outcomes, ordering_layers, linear_extension):
+        with self.assertRaises(NotImplementedError):
+            compare(self.net, better, worse)
+        for operation in (optimal_outcomes, ordering_layers):
             with self.subTest(operation=operation.__name__), self.assertRaises(NotImplementedError):
                 operation(self.net, [better, worse])

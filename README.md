@@ -5,7 +5,7 @@
 `paribus` provides a shared data model for acyclic conditional preference
 networks (CP-nets). It includes a Python reimplementation of the C++ library [GenCPnet](https://github.com/nmattei/GenCPnet) for random generation of CP-nets, exact counting of DAGs and complete CP-nets, and dominance-query sampling.
 CRISNER XML export and NetworkX/Matplotlib plotting work with the shared model.
-The builder and analysis modules currently provide interfaces for future algorithms.
+Paribus also provides outcome optimization, dominance testing, and consistent ranking.
 
 Boutilier, Brafman, Domshlak, Hoos, and Poole formalized CP-nets as a way to
 represent qualitative preferences *ceteris paribus*, meaning all other
@@ -37,6 +37,7 @@ variables are held fixed when comparing two values of a variable.
 
 ## Table of contents
 
+- [Functionality](#functionality)
 - [Installation](#installation)
   - [Conda](#conda)
   - [Python virtual environment](#python-virtual-environment)
@@ -48,6 +49,21 @@ variables are held fixed when comparing two values of a variable.
   - [Visualize dependencies](#visualize-dependencies)
 - [GenCPnet issues and proposed improvements](#gencpnet-issues-and-proposed-improvements)
 - [Tests and attribution](#tests-and-attribution)
+
+## Functionality
+
+The analysis methods work on complete outcomes, meaning assignments of a value
+to every variable. Import the methods from `paribus.analysis`.
+
+| Task | What the paper provides | Method signature |
+| --- | --- | --- |
+| **Does outcome A dominate outcome B?** | Search for a sequence of improving flips from B to A. Sections 4.2 and 5 describe the general search and pruning rules. Paribus uses breadth-first search with suffix fixing and can return the witness. The paper also gives TreeDT, a quadratic-time algorithm for binary, tree-structured CP-nets. Dominance testing is NP-hard in general. [Sections 4.2–5](https://jair.org/index.php/jair/article/download/10368/24811/19177#page=22) | `get_dominance(net, better, worse, *, return_witness=False, max_expansions=None) -> DominanceResult` |
+| **How can I rank a given set of outcomes?** | Theorems 5–6 give a consistent total order for supplied outcomes in a complete acyclic CP-net. The paper gives an $O(nm^2)$ bound for $m$ outcomes over $n$ variables. Incomparable outcomes can appear in either order. [Section 4.1](https://jair.org/index.php/jair/article/download/10368/24811/19177#page=20) | `get_rank(net, candidates) -> tuple[Outcome, ...]` |
+| **What is the best outcome, possibly with some variables fixed?** | Visit variables in topological order and choose the best local value given the parents' assignments. Keep any supplied evidence fixed. This returns the unique optimum for a complete acyclic CP-net with strict local rankings. [Section 3.1](https://jair.org/index.php/jair/article/download/10368/24811/19177#page=14) | `forward_sweep(net, evidence=None) -> Outcome` |
+
+See the [dominance and ranking tutorial](tutorials/dominance_and_rank.ipynb)
+and the [forward sweep tutorial](tutorials/forward_sweep.ipynb) for worked
+examples.
 
 ## Installation
 
@@ -154,17 +170,14 @@ reproduces a Python run with the same options and Python version.
 | `paribus.model` | Immutable `CPNet` and `Outcome` objects, structural validation, and a derived dependency graph. |
 | `paribus.gencpnet` | GenCPnet counting and random sampling, including the stateful `CPNetGenerator`. |
 | `paribus.builder` | `PreferenceStatement` input records and the planned `build_cpnet` function. |
-| `paribus.analysis.dominance` | Planned `dominance` and `compare` functions, with result types for witness paths, incomparability, and interrupted searches. |
-| `paribus.analysis.rank` | `forward_sweep` for outcome optimization. `optimal_outcomes`, `ordering_layers`, and `linear_extension` are planned. |
+| `paribus.analysis.dominance` | `get_dominance` for strict dominance with optional witness paths and search limits. |
+| `paribus.analysis.rank` | `forward_sweep` for outcome optimization and `get_rank` for consistent ordering of candidates. |
 | `paribus.io` | CRISNER preference specification and dominance-query XML export. |
 | `paribus.plot` | Dependency graph layouts and Matplotlib drawing. |
 
-The [forward sweep tutorial](tutorials/forward_sweep.ipynb) demonstrates
-outcome optimization on three complete acyclic CP-nets, with and without
-fixed evidence. The planned builder and analysis functions raise
-`NotImplementedError`. To build a network with the `CPNet` constructor, give
-each variable its own domain, list parents in CPT key order, and put the
-most preferred value first in each ranking.
+To build a network with the `CPNet` constructor, give each variable its
+own domain, list parents in CPT key order, and put the most preferred value
+first in each ranking.
 
 ```python
 from paribus import CPNet
@@ -193,10 +206,10 @@ common domain, supply `domains`, `parents`, and `cpts` to `CPNet`. The network
 derives its variable order from `domains` and its graph from `parents`. The
 `domain` convenience property remains available for homogeneous networks.
 
-Future dominance search will treat a missing CPT row as supplying no improving
-flip. A search that hits its budget before deciding returns an indeterminate
-result. Ranking layers preserve incomparability, and the linear extension uses
-the caller's candidate order to break ties among eligible outcomes.
+A missing CPT row supplies no improving flip in a dominance search. A search
+that hits its expansion limit before deciding returns `INDETERMINATE`.
+`get_rank` requires complete CPTs and uses the candidate input order to break
+ties among eligible outcomes.
 
 ## GenCPnet Python API
 
@@ -341,9 +354,10 @@ The observations below refer to GenCPnet 0.70 at commit
 ## Tests and attribution
 
 Run the regression tests from the project directory after installation.
+[Unit test coverage and additional checks](unit_tests/README.md)
 
 ```bash
-MPLBACKEND=Agg python -m unittest discover -s tests -v
+MPLBACKEND=Agg python -m unittest discover -s unit_tests -v
 ```
 
 The DAG-code counting and sampling algorithm is from Thomas E. Allen, Judy

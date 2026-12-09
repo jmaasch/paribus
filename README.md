@@ -1,10 +1,10 @@
 # paribus
 
 `paribus` provides a shared data model for acyclic conditional preference
-networks (CP-nets). It includes the GenCPnet 0.70 port for random generation,
+networks (CP-nets). It includes the [GenCPnet](https://github.com/nmattei/GenCPnet) 0.70 port for random generation,
 exact counting of DAGs and complete CP-nets, and dominance-query sampling.
 CRISNER XML export and NetworkX/Matplotlib plotting work with the shared model.
-The builder and analysis modules currently provide interfaces for future algorithms. [GenCPnet](https://github.com/nmattei/GenCPnet)
+The builder and analysis modules currently provide interfaces for future algorithms.
 
 ## Table of contents
 

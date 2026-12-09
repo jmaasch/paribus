@@ -1,6 +1,6 @@
 # Quickstart
 
-Paribus works with Python 3.10 and newer. Run the following commands from a checkout of the repository.
+Use Python 3.10 or newer to run paribus. Run the following commands from a checkout of the repository.
 
 ## Install in a virtual environment
 

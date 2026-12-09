@@ -1,12 +1,12 @@
-"""Sphinx configuration for the Paribus project site."""
+"""Sphinx configuration for the paribus project site."""
 
 import os
 from importlib.metadata import version as package_version
 
-project = "Paribus"
+project = "paribus"
 release = package_version("paribus")
 version = release
-html_title = "Paribus"
+html_title = "paribus"
 html_baseurl = "https://jmaasch.github.io/paribus/"
 html_theme = "furo"
 html_static_path = ["_static"]

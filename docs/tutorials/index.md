@@ -1,6 +1,6 @@
 # Tutorials
 
-Use the examples below to build, analyze, and export CP-nets. Read the executed notebooks here or download them to run in a local Jupyter environment. Install Paribus in the Python environment selected as your notebook kernel.
+Use the examples below to build, analyze, and export CP-nets. Read the executed notebooks here or download them to run in a local Jupyter environment. Install paribus in the Python environment selected as your notebook kernel.
 
 ## Build a custom travel CP-net
 

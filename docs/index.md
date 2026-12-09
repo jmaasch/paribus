@@ -1,4 +1,4 @@
-# Paribus
+# paribus
 
 Generate, analyze, and visualize conditional preference networks in Python.
 

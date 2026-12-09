@@ -1,7 +1,7 @@
-# Paribus unit tests
+# Unit tests for paribus
 
 The suite contains 23 tests in four Python scripts. It uses the standard
-library's unittest discovery. After installing Paribus, run this command from
+library's unittest discovery. After installing paribus, run this command from
 the repository root. The Agg backend lets the plotting test run without a display.
 
 ```bash
@@ -106,7 +106,7 @@ python unit_tests/check_exhaustive_analysis.py
 
 Other checks were run separately from the suite. The GenCPnet port was compared
 with the C++ executable for 140 exact counts and for the names and schema of
-48 XML files. The Paribus package reorganization was checked by comparing
+48 XML files. The paribus package reorganization was checked by comparing
 seeded XML output byte for byte across four configurations. Wheel installation
 and the command-line entry points were smoke-tested. The
 [forward sweep](../tutorials/forward_sweep.ipynb) and

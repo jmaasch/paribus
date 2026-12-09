@@ -155,14 +155,16 @@ reproduces a Python run with the same options and Python version.
 | `paribus.gencpnet` | GenCPnet counting and random sampling, including the stateful `CPNetGenerator`. |
 | `paribus.builder` | `PreferenceStatement` input records and the planned `build_cpnet` function. |
 | `paribus.analysis.dominance` | Planned `dominance` and `compare` functions, with result types for witness paths, incomparability, and interrupted searches. |
-| `paribus.analysis.rank` | Planned `optimal_outcomes`, `ordering_layers`, and `linear_extension` functions. |
+| `paribus.analysis.rank` | `forward_sweep` for outcome optimization. `optimal_outcomes`, `ordering_layers`, and `linear_extension` are planned. |
 | `paribus.io` | CRISNER preference specification and dominance-query XML export. |
 | `paribus.plot` | Dependency graph layouts and Matplotlib drawing. |
 
-The builder and analysis functions raise `NotImplementedError`. You can
-construct a network with the implemented `CPNet` constructor today. Give each
-variable its own domain, list parents in CPT key order, and put the most
-preferred value first in each ranking.
+The [forward sweep tutorial](tutorials/forward_sweep.ipynb) demonstrates
+outcome optimization on three complete acyclic CP-nets, with and without
+fixed evidence. The planned builder and analysis functions raise
+`NotImplementedError`. To build a network with the `CPNet` constructor, give
+each variable its own domain, list parents in CPT key order, and put the
+most preferred value first in each ranking.
 
 ```python
 from paribus import CPNet

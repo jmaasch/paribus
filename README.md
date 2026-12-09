@@ -6,26 +6,89 @@ exact counting of DAGs and complete CP-nets, and dominance-query sampling.
 CRISNER XML export and NetworkX/Matplotlib plotting work with the shared model.
 The builder and analysis modules currently provide interfaces for future algorithms. [GenCPnet](https://github.com/nmattei/GenCPnet)
 
+## Table of contents
+
+- [CP-net concepts](#cp-net-concepts)
+- [Installation](#installation)
+  - [Conda](#conda)
+  - [Python virtual environment](#python-virtual-environment)
+- [Command line](#command-line)
+  - [Generate XML datasets](#generate-xml-datasets)
+  - [Count without writing files](#count-without-writing-files)
+- [Python modules](#python-modules)
+- [GenCPnet Python API](#gencpnet-python-api)
+  - [Visualize dependencies](#visualize-dependencies)
+- [GenCPnet issues and proposed improvements](#gencpnet-issues-and-proposed-improvements)
+- [Tests and attribution](#tests-and-attribution)
+
+## CP-net concepts
+
+Boutilier, Brafman, Domshlak, Hoos, and Poole formalized CP-nets as a way to
+represent qualitative preferences *ceteris paribus*, meaning all other
+variables are held fixed when comparing two values of a variable.
+[*CP-nets: A Tool for Representing and Reasoning with Conditional Ceteris Paribus Preference Statements*, JAIR 21 (2004), 135–191](https://jair.org/index.php/jair/article/view/10368/24811).
+
+![Travel example. Panel A shows an arrow from arrival time to hotel location and their preference tables. Panel B shows arrows from less preferred to more preferred combinations of arrival time and hotel location.](docs/figures/cpnet-travel.png)
+
+**Figure 1.** A travel CP-net redrawn from the supplied example. Arrival time
+is morning ($A_m$) or night ($A_n$). The hotel is downtown ($H_d$) or near the
+airport ($H_a$).
+
+- A **conditional preference network (CP-net)** consists of variables and their
+  domains, a directed dependency graph, and a local preference table for each
+  variable. An edge points from a parent to a variable whose local preferences
+  can depend on that parent. In Figure 1A, the edge from arrival time $A$ to
+  hotel location $H$ indicates that the preferred hotel can depend on when
+  the traveler arrives.
+- A **conditional preference table (CPT)** gives the preference order over a
+  variable's values for each assignment of its parents in a complete CP-net.
+  A variable with no parents has one unconditional row. In Figure 1A,
+  $A_m \succ A_n$ means morning is preferred to night. The table for $H$
+  prefers downtown after a morning arrival and the airport after a night arrival.
+- An **induced preference graph** has one vertex per complete outcome, meaning
+  an assignment of a value to every variable. Each edge represents an
+  *improving flip* from one outcome to another. The flip changes one variable
+  to a value preferred by its CPT while keeping every other value fixed. In Figure 1B, the arrow from
+  $A_n \land H_d$ to $A_n \land H_a$ changes only the hotel. Following improving
+  arrows gives a dominance comparison even when the endpoints differ on more
+  than one variable. [Boutilier et al., Section 5](https://jair.org/index.php/jair/article/download/10368/24811/19177#page=23).
+
 ## Installation
 
-Use Python 3.10 or newer. From the project directory, create a virtual environment
-and install the package and its dependencies.
+Use Python 3.10 or newer. Run the installation commands from the repository
+root.
+
+### Conda
+
+With Conda installed, create a dedicated environment and install Paribus into it.
 
 ```bash
-# Run from the repository root.
+conda create --name paribus python=3.12 pip
+conda activate paribus
+python -m pip install -e .
+paribus --version
+```
+
+Conda provides Python and pip. The pip command installs Paribus from this
+checkout along with NetworkX, NumPy, and Matplotlib.
+
+### Python virtual environment
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
 paribus --version
-paribus --help
 ```
 
-Use `python -m pip install .` for a regular installation. On Windows, activate the
-environment with `\.venv\Scripts\Activate.ps1` in PowerShell or use
-`\.venv\Scripts\python.exe -m pip install -e .` directly. The installation
-provides the `paribus`, `cpnets`, and `gencpnet` commands. You can also run
-`python -m paribus` with the same arguments. Python imports use `paribus`. NetworkX, NumPy, and Matplotlib
-are installed automatically.
+On Windows, activate the virtual environment with
+`.\.venv\Scripts\Activate.ps1` in PowerShell or run
+`.\.venv\Scripts\python.exe -m pip install -e .` directly.
+
+In either environment, use `python -m pip install .` for a regular installation.
+Both install the `paribus`, `cpnets`, and `gencpnet` commands. Run
+`paribus --help` for the available options. You can also run
+`python -m paribus` with the same arguments.
 
 ## Command line
 

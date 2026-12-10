@@ -14,6 +14,13 @@ article h2 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
 .sidebar-brand-text { font-family: var(--paribus-serif); font-size: 2rem; }
 article img { height: auto; max-width: 100%; }
 
+/* Leave room for the longest API label and its indentation. */
+@media (width > 63em) {
+  .sidebar-drawer { flex: 0 0 464px; }
+  .sidebar-container { width: 100%; }
+  .main, .main .content { min-width: 0; }
+}
+
 .paribus-home {
   --paper: #fffdf2;
   --ink: #202822;

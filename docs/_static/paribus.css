@@ -16,7 +16,7 @@ article img { height: auto; max-width: 100%; }
 
 /* Leave room for the longest API label and its indentation. */
 @media (width > 63em) {
-  .sidebar-drawer { flex: 0 0 464px; }
+  .sidebar-drawer { flex: 0 0 456px; }
   .sidebar-container { width: 100%; }
   .main, .main .content { min-width: 0; }
 }

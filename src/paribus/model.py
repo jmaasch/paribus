@@ -73,7 +73,9 @@ class CPNet:
         parents = {variable: tuple(self.parents.get(variable, ())) for variable in domains}
         for variable, ordered_parents in parents.items():
             if len(set(ordered_parents)) != len(ordered_parents):
-                raise ValueError(f"{variable}: duplicate parents")
+                raise ValueError(
+                    f"{variable}: duplicate parents or other misspecification; ensure that dictionary keys are tuples of strings"
+                )
             for parent in ordered_parents:
                 if parent not in domains:
                     raise ValueError(f"{variable}: unknown parent {parent!r}")

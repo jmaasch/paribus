@@ -63,6 +63,14 @@ to every variable. Import the methods from `paribus.analysis`.
 | **What is the best outcome, possibly with some variables fixed?** | Visit variables in topological order and choose the best local value given the parents' assignments. Keep any supplied evidence fixed. This returns the unique optimum for a complete acyclic CP-net with strict local rankings. [Section 3.1](https://jair.org/index.php/jair/article/download/10368/24811/19177#page=14) | `forward_sweep(net, evidence=None) -> Outcome` |
 
 Build a nine-variable network by hand in the [custom travel CP-net tutorial](tutorials/custom_travel_cpnet.ipynb).
+Use `count_enumerate_outcomes(net, verbose=True)` to count outcomes and
+unordered pairs. Use `enumerate_outcomes(net, rank=False)` to get the full
+set or pass `rank=True` for a best-first tuple with randomized ties.
+Enumeration warns and returns `None` above 10,000 pair checks. Use
+`enumerate_outcomes_lazy(net)` to stream one dominance-consistent ordering of a
+complete CP-net, starting with the forward-sweep optimum.
+[Outcome enumeration tutorial](tutorials/enumerate_outcomes.ipynb)
+
 See the [dominance and ranking tutorial](tutorials/dominance_and_rank.ipynb)
 and the [forward sweep tutorial](tutorials/forward_sweep.ipynb) for worked
 examples.

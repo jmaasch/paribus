@@ -14,6 +14,12 @@ Find the optimal outcome of a complete acyclic CP-net, then see how fixed eviden
 
 {doc}`Read the forward sweep tutorial <forward_sweep>` · {download}`Download forward_sweep.ipynb <forward_sweep.ipynb>`
 
+## Outcome enumeration
+
+Count the outcomes of a seeded CP-net, list and rank a small outcome space, and use lazy enumeration to take a best-first prefix of a larger one.
+
+{doc}`Read the outcome enumeration tutorial <enumerate_outcomes>` · {download}`Download enumerate_outcomes.ipynb <enumerate_outcomes.ipynb>`
+
 ## Dominance and ranking
 
 Follow an improving-flip witness in the travel example, exercise a bounded search, and rank candidates whose preferences can be incomparable.
@@ -72,6 +78,43 @@ print(result.status.value, result.witness)
 
 Use `get_rank(net, candidates)` with an iterable of `Outcome` objects from a complete CP-net. The result orders your supplied candidates from most to least preferred, respecting dominance. Incomparable candidates can occupy either order. See the {doc}`worked dominance and ranking example <dominance_and_rank>`.
 
+### Count and enumerate outcomes
+
+Use `count_enumerate_outcomes(net)` to get the number of assignments and the
+number of unordered pairs of distinct outcomes. Use `verbose=False` to
+suppress printed totals. Enumeration warns and returns `None` before
+generating any outcomes if the pair count exceeds 10,000.
+
+```python
+from paribus.analysis import count_enumerate_outcomes, enumerate_outcomes
+from paribus.gencpnet import generate_cpnet
+
+net = generate_cpnet(n=3, max_indegree=1, seed=17)
+count, pairs = count_enumerate_outcomes(net)  # 8 outcomes, 28 pairs
+outcomes = enumerate_outcomes(net)            # set of outcomes
+ranked = enumerate_outcomes(net, rank=True)    # best-first tuple with randomized ties
+```
+
+The ranked mode requires complete CPTs. For larger complete networks, use
+`enumerate_outcomes_lazy` to take just the outcomes you need. Each branch visits
+parents before children and tries local values in CPT order. An improving
+flip moves an outcome earlier in this ordering because that variable is
+the first place where the two outcomes differ.
+
+```python
+from itertools import islice
+
+from paribus.analysis import enumerate_outcomes_lazy
+from paribus.gencpnet import generate_cpnet
+
+large_net = generate_cpnet(n=8, max_indegree=2, seed=17)
+first_three = tuple(islice(enumerate_outcomes_lazy(large_net), 3))
+```
+
+The first result is the forward-sweep optimum. The iterator uses no pair
+checks, so it can stream outcomes even when the eager enumeration guard
+would stop.
+
 ### Export with Python
 
 ```python
@@ -95,5 +138,6 @@ For dependency plots, use `paribus.plot.draw_cpnet(net)` and save the returned a
 
 custom_travel_cpnet
 forward_sweep
+enumerate_outcomes
 dominance_and_rank
 ```

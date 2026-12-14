@@ -1,17 +1,29 @@
 """Optimize and consistently order CP-net outcomes."""
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
+from decimal import Decimal
 from functools import cache
 from graphlib import TopologicalSorter
-from itertools import combinations
-from math import prod
+from itertools import combinations, product
+from math import comb, prod
+from random import shuffle
+from warnings import warn
 
 import networkx as nx
 
 from ..model import CPNet, Outcome, Value
 from ._common import outcome_values, topological_indices
 
-__all__ = ["forward_sweep", "get_rank", "linear_extension", "optimal_outcomes", "ordering_layers"]
+__all__ = [
+    "count_enumerate_outcomes",
+    "enumerate_outcomes",
+    "enumerate_outcomes_lazy",
+    "forward_sweep",
+    "get_rank",
+    "linear_extension",
+    "optimal_outcomes",
+    "ordering_layers",
+]
 
 
 def forward_sweep(net: CPNet, evidence: Mapping[str, Value] | None = None) -> Outcome:
@@ -41,6 +53,84 @@ def forward_sweep(net: CPNet, evidence: Mapping[str, Value] | None = None) -> Ou
 
     variables = net.variables
     return Outcome(variables, tuple(assignment[variable] for variable in variables))
+
+
+def count_enumerate_outcomes(net: CPNet, verbose: bool = True) -> tuple[int, int]:
+    """Return the numbers of complete outcomes and unordered outcome pairs.
+
+    Multiply the domain sizes, then count the possible pairs of distinct
+    outcomes. No assignments or pairs are generated. Print both counts
+    with thousands separators when verbose is true.
+    """
+    outcome_count = prod(len(domain) for domain in net.domains.values())
+    pair_checks = comb(outcome_count, 2)
+    if verbose:
+        print(f"Total possible outcomes: {Decimal(outcome_count):,f}")
+        print(f"Total pair checks: {Decimal(pair_checks):,f}")
+    return outcome_count, pair_checks
+
+
+def enumerate_outcomes(net: CPNet, rank: bool = False) -> set[Outcome] | tuple[Outcome, ...] | None:
+    """Enumerate complete outcomes, optionally returning them in ranked order.
+
+    Return a set by default or a best-first tuple with randomly ordered inputs
+    for tie-breaking when rank is true. Ranking requires complete CPTs.
+
+    If the number of unordered pairs exceeds 10,000, issue a UserWarning
+    and return None before enumerating, even when rank is false.
+    """
+    _, pair_checks = count_enumerate_outcomes(net, verbose=False)
+    if pair_checks > 10_000:
+        warn(
+            f"Enumeration skipped because {Decimal(pair_checks):,f} pair checks exceed the 10,000 limit.",
+            UserWarning,
+            stacklevel=2,
+        )
+        return None
+
+    variables = net.variables
+    outcomes = (Outcome(variables, values) for values in product(*net.domains.values()))
+    if not rank:
+        return set(outcomes)
+
+    candidates = list(outcomes)
+    shuffle(candidates)
+    return get_rank(net, candidates)
+
+
+def enumerate_outcomes_lazy(net: CPNet) -> Iterator[Outcome]:
+    """Yield one dominance-consistent ordering of a complete CP-net.
+
+    Traverse variables in topological order and try their values in preference
+    order for the current parent assignment. The first outcome equals
+    forward_sweep(net). Outcomes use the network's declared variable order.
+
+    The iterator holds one branch of the traversal at a time. It raises
+    ValueError on iteration if any CPT is incomplete.
+    """
+    variables = net.variables
+    for variable in variables:
+        _require_complete_cpt(net, variable, "lazy enumeration")
+
+    order = tuple(TopologicalSorter(net.parents).static_order())
+    assignment: dict[str, Value] = {}
+    stack = [iter(net.cpts[order[0]][()])]
+    while stack:
+        depth = len(stack) - 1
+        variable = order[depth]
+        try:
+            assignment[variable] = next(stack[-1])
+        except StopIteration:
+            stack.pop()
+            del assignment[variable]
+            continue
+
+        if len(stack) == len(order):
+            yield Outcome(variables, tuple(assignment[name] for name in variables))
+        else:
+            child = order[depth + 1]
+            context = tuple(assignment[parent] for parent in net.parents[child])
+            stack.append(iter(net.cpts[child][context]))
 
 
 def _require_complete_cpt(net: CPNet, variable: str, operation: str) -> None:

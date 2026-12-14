@@ -1,6 +1,6 @@
 # Unit tests for paribus
 
-The suite contains 27 tests in four Python scripts. It uses the standard
+The suite contains 34 tests in four Python scripts. It uses the standard
 library's unittest discovery. After installing paribus, run this command from
 the repository root. The Agg backend lets the plotting test run without a display.
 
@@ -80,7 +80,7 @@ MPLBACKEND=Agg python -m unittest discover -s unit_tests -v
 
 ## Dominance and consistent ranking
 
-[test_preference_analysis.py](test_preference_analysis.py) contains five tests.
+[test_preference_analysis.py](test_preference_analysis.py) contains twelve tests.
 
 - Check the full improving-flip witness for the travel CP-net. Verify
   indeterminate results when the search budget runs out, negative results for
@@ -96,6 +96,20 @@ MPLBACKEND=Agg python -m unittest discover -s unit_tests -v
   directional dominance answer with reachability in an independently built
   improving-flip graph. Check that the ranking contains all candidates,
   preserves every dominance relation, and starts with the forward-sweep optimum.
+
+- Check the exact outcome and pair counts without enumeration, including quiet
+  mode, formatted totals, and a network with only one possible outcome.
+- Enumerate every assignment in a small incomplete CP-net and confirm ranking
+  still requires complete CPTs.
+- Check that different shuffled orders can reorder incomparable outcomes while
+  preserving dominance.
+- Check the neighboring outcome counts below and above the 10,000-pair limit.
+  Both enumeration modes warn and stop before allocating outcomes above the limit.
+- Check that lazy enumeration uses the CPT for each parent context and orders
+  every improving edge consistently, with the forward-sweep optimum first.
+- Take two results from a network with 1,100 binary variables without
+  materializing its outcome space.
+- Check that lazy enumeration rejects incomplete CPTs before yielding.
 
 ## Additional verification performed
 

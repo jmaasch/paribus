@@ -1,10 +1,20 @@
-from itertools import permutations, product
+from contextlib import redirect_stdout
+from io import StringIO
+from itertools import islice, permutations, product
 from unittest import TestCase
+from unittest.mock import patch
 
 import networkx as nx
 
 from paribus import CPNet, Outcome
-from paribus.analysis import forward_sweep, get_dominance, get_rank
+from paribus.analysis import (
+    count_enumerate_outcomes,
+    enumerate_outcomes,
+    enumerate_outcomes_lazy,
+    forward_sweep,
+    get_dominance,
+    get_rank,
+)
 from paribus.analysis.dominance import DominanceStatus, dominance
 from paribus.analysis.rank import linear_extension
 from paribus.gencpnet import generate_cpnet
@@ -123,3 +133,99 @@ class PreferenceAnalysis(TestCase):
                     )
                     if expected:
                         self.assertLess(positions[better], positions[worse])
+
+
+class OutcomeEnumeration(TestCase):
+    def test_count_prints_exact_totals_without_enumerating(self):
+        sizes = (3, 4, 3, 3, 2, 3, 4, 4, 6)
+        net = CPNet({f"v{i}": tuple(range(size)) for i, size in enumerate(sizes)})
+        output = StringIO()
+        with (
+            redirect_stdout(output),
+            patch("paribus.analysis.rank.product", side_effect=AssertionError),
+            patch("paribus.analysis.rank.combinations", side_effect=AssertionError),
+        ):
+            self.assertEqual(count_enumerate_outcomes(net, verbose=False), (62_208, 1_934_886_528))
+            self.assertEqual(output.getvalue(), "")
+            self.assertEqual(count_enumerate_outcomes(net), (62_208, 1_934_886_528))
+        self.assertIn("62,208", output.getvalue())
+        self.assertIn("1,934,886,528", output.getvalue())
+        self.assertEqual(count_enumerate_outcomes(CPNet({"v": (1,)}), False), (1, 0))
+
+    def test_enumerates_all_assignments_even_with_incomplete_tables(self):
+        net = CPNet({"hotel": ("a", "b"), "arrival": (1, 2, 3)})
+        expected = {
+            Outcome(("hotel", "arrival"), (hotel, arrival))
+            for hotel in ("a", "b")
+            for arrival in (1, 2, 3)
+        }
+        self.assertEqual(enumerate_outcomes(net), expected)
+        with self.assertRaisesRegex(ValueError, "requires a complete CPT"):
+            enumerate_outcomes(net, rank=True)
+
+    def test_ranking_shuffles_ties_without_reordering_dominators(self):
+        net = CPNet({"a": (0, 1), "b": (0, 1)}, cpts={"a": {(): (1, 0)}, "b": {(): (1, 0)}})
+        with patch("paribus.analysis.rank.shuffle") as shuffle:
+            first_order = enumerate_outcomes(net, rank=True)
+            shuffle.assert_called_once()
+        with patch("paribus.analysis.rank.shuffle", side_effect=list.reverse):
+            reversed_order = enumerate_outcomes(net, rank=True)
+
+        self.assertEqual(tuple(outcome.values for outcome in first_order),
+                         ((1, 1), (0, 1), (1, 0), (0, 0)))
+        self.assertEqual(tuple(outcome.values for outcome in reversed_order),
+                         ((1, 1), (1, 0), (0, 1), (0, 0)))
+
+    def test_pair_check_limit_stops_both_modes_before_enumerating(self):
+        below_limit = CPNet({"v": tuple(range(141))})
+        self.assertEqual(len(enumerate_outcomes(below_limit)), 141)
+
+        above_limit = CPNet({"v": tuple(range(142))})
+        with patch("paribus.analysis.rank.product", side_effect=AssertionError):
+            for rank in (False, True):
+                with self.subTest(rank=rank), self.assertWarnsRegex(UserWarning, "10,011.*10,000"):
+                    self.assertIsNone(enumerate_outcomes(above_limit, rank=rank))
+
+
+class LazyEnumeration(TestCase):
+    def test_uses_cpt_order_in_each_parent_context_and_respects_dominance(self):
+        net = CPNet(
+            domains={"hotel": ("downtown", "airport"), "arrival": ("night", "morning")},
+            parents={"hotel": ("arrival",)},
+            cpts={
+                "arrival": {(): ("morning", "night")},
+                "hotel": {
+                    ("morning",): ("downtown", "airport"),
+                    ("night",): ("airport", "downtown"),
+                },
+            },
+        )
+        ordered = list(enumerate_outcomes_lazy(net))
+        self.assertEqual(ordered[0], forward_sweep(net))
+        self.assertEqual([outcome.values for outcome in ordered], [
+            ("downtown", "morning"), ("airport", "morning"),
+            ("airport", "night"), ("downtown", "night"),
+        ])
+        self.assertTrue(all(outcome.variables == net.variables for outcome in ordered))
+
+        dependent = generate_cpnet(n=3, max_indegree=2, domain_size=3, seed=17)
+        positions = {outcome.values: i for i, outcome in enumerate(enumerate_outcomes_lazy(dependent))}
+        graph = induced_graph(dependent)
+        self.assertEqual(positions.keys(), graph.nodes.keys())
+        self.assertTrue(all(positions[better] < positions[worse] for worse, better in graph.edges))
+
+    def test_can_take_a_prefix_of_an_enormous_outcome_space(self):
+        net = CPNet(cpts={f"x{i}": {(): (1, 0)} for i in range(1_100)})
+        best, second = islice(enumerate_outcomes_lazy(net), 2)
+        self.assertEqual(best, forward_sweep(net))
+        self.assertEqual(best.values, (1,) * 1_100)
+        self.assertEqual(second.values, (1,) * 1_099 + (0,))
+
+    def test_incomplete_cpt_is_rejected_before_yielding(self):
+        net = CPNet(
+            domains={"arrival": ("morning", "night"), "hotel": ("a", "b")},
+            parents={"hotel": ("arrival",)},
+            cpts={"arrival": {(): ("morning", "night")}, "hotel": {("morning",): ("a", "b")}},
+        )
+        with self.assertRaisesRegex(ValueError, "hotel: lazy enumeration requires a complete CPT"):
+            next(enumerate_outcomes_lazy(net))

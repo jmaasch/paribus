@@ -19,6 +19,9 @@ The tables list the implemented public interfaces. Signatures and descriptions a
 .. autosummary::
    :toctree: generated/
 
+   paribus.analysis.count_enumerate_outcomes
+   paribus.analysis.enumerate_outcomes
+   paribus.analysis.enumerate_outcomes_lazy
    paribus.analysis.forward_sweep
    paribus.analysis.get_dominance
    paribus.analysis.get_rank

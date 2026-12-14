@@ -1,17 +1,56 @@
-"""Export CP-nets and dominance queries in CRISNER XML.
+"""Convert outcomes to tables and export CP-nets and queries in CRISNER XML.
 
 Based on the GenCPnet XML writers, copyright (c) 2015 Thomas E. Allen
 and Cory Siler.
 SPDX-License-Identifier: GPL-3.0-or-later
 """
 
+from collections.abc import Iterable
 from itertools import product
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from .model import CPNet, DominanceQuery
+from pandas import DataFrame
 
-__all__ = ["preference_xml", "query_xml", "write_preference_xml", "write_query_xml"]
+from .model import CPNet, DominanceQuery, Outcome
+
+__all__ = [
+    "outcomes_to_dataframe",
+    "preference_xml",
+    "query_xml",
+    "write_preference_xml",
+    "write_query_xml",
+]
+
+
+def outcomes_to_dataframe(outcomes: Iterable[Outcome]) -> DataFrame:
+    """Return a DataFrame with one row per outcome and one column per variable.
+
+    Rows follow the input iteration order, which is unspecified for sets.
+    Columns follow the first outcome's variable order, and values in each
+    row are aligned by variable name. Empty input produces an empty DataFrame
+    with no columns.
+
+    Raises
+    ------
+    ValueError
+        If the outcomes assign different sets of variables.
+    """
+    iterator = iter(outcomes)
+    first = next(iterator, None)
+    if first is None:
+        return DataFrame()
+
+    columns = first.variables
+    variables = set(columns)
+    rows = [first.values]
+    for outcome in iterator:
+        assignment = dict(zip(outcome.variables, outcome.values))
+        if assignment.keys() != variables:
+            raise ValueError("all outcomes must assign the same variables")
+        rows.append(tuple(assignment[variable] for variable in columns))
+
+    return DataFrame(rows, columns=columns)
 
 
 def _element(parent, tag, value):

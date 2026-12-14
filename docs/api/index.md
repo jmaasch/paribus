@@ -43,12 +43,13 @@ The tables list the implemented public interfaces. Signatures and descriptions a
    paribus.gencpnet.count_dags
 ```
 
-## XML and plotting
+## Data conversion, XML, and plotting
 
 ```{eval-rst}
 .. autosummary::
    :toctree: generated/
 
+   paribus.io.outcomes_to_dataframe
    paribus.io.preference_xml
    paribus.io.query_xml
    paribus.io.write_preference_xml

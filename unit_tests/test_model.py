@@ -1,12 +1,12 @@
 from unittest import TestCase
 from xml.etree import ElementTree as ET
 
-from paribus import CPNet, ConditionalPreferenceNetwork
+from paribus import CPNet, ConditionalPreferenceNetwork, Outcome
 from paribus.analysis.dominance import compare
 from paribus.analysis.rank import optimal_outcomes, ordering_layers
 from paribus.builder import PreferenceStatement, build_cpnet
 from paribus.gencpnet import generate_cpnet, generate_outcome_pair
-from paribus.io import preference_xml, query_xml
+from paribus.io import outcomes_to_dataframe, preference_xml, query_xml
 from paribus.plot import dependency_layout
 
 
@@ -110,3 +110,22 @@ class SharedModel(TestCase):
         for operation in (optimal_outcomes, ordering_layers):
             with self.subTest(operation=operation.__name__), self.assertRaises(NotImplementedError):
                 operation(self.net, [better, worse])
+
+
+class OutcomeDataFrame(TestCase):
+    def test_set_outcomes_align_values_by_variable_name(self):
+        outcomes = {
+            Outcome(("weather", "distance"), ("sun", 4)),
+            Outcome(("distance", "weather"), (2, "rain")),
+        }
+        frame = outcomes_to_dataframe(outcomes)
+        self.assertEqual(tuple(frame.columns), next(iter(outcomes)).variables)
+        self.assertEqual(
+            frame.sort_values("distance").to_dict("records"),
+            [{"weather": "rain", "distance": 2}, {"weather": "sun", "distance": 4}],
+        )
+
+    def test_empty_outcomes_and_inconsistent_variables(self):
+        self.assertEqual(outcomes_to_dataframe(set()).shape, (0, 0))
+        with self.assertRaisesRegex(ValueError, "same variables"):
+            outcomes_to_dataframe({Outcome(("weather",), ("sun",)), Outcome(("distance",), (2,))})

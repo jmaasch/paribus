@@ -32,19 +32,33 @@ class Outcome:
 class CPNet:
     """An acyclic CP-net with ordered domains, parents, and local preferences.
 
-    The domain mapping defines the variable order. CPT keys give parent values
-    in the variable's declared parent order, with () used for a root.
-    Rankings run from most to least preferred. A missing row is unspecified.
+    An explicit domain mapping defines the variable and domain order. If
+    domains is omitted or None, the CPT mapping defines variable order and
+    the first row of each table supplies its domain. Supply domains explicitly
+    for variables with no specified row.
+
+    CPT keys give parent values in the variable's declared parent order, with
+    () used for a root. Each specified row must rank all of its variable's
+    values, most preferred first. A missing row is unspecified.
     """
 
-    domains: Mapping[str, Sequence[Value]]
+    domains: Mapping[str, Sequence[Value]] | None = None
     parents: Mapping[str, Sequence[str]] = field(default_factory=dict)
     cpts: Mapping[str, Mapping[Assignment, Ranking]] = field(default_factory=dict)
 
     __hash__ = None
 
     def __post_init__(self):
-        domains = {variable: tuple(values) for variable, values in self.domains.items()}
+        if self.domains is None:
+            domains = {}
+            for variable, rows in self.cpts.items():
+                if not rows:
+                    raise ValueError(
+                        f"{variable}: cannot infer a domain from an empty CPT; provide domains"
+                    )
+                domains[variable] = tuple(next(iter(rows.values())))
+        else:
+            domains = {variable: tuple(values) for variable, values in self.domains.items()}
         if not domains:
             raise ValueError("a CP-net requires at least one variable")
         for variable, values in domains.items():

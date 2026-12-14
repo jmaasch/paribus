@@ -20,6 +20,48 @@ class SharedModel(TestCase):
         }
         self.net = CPNet(self.domains, self.parents, self.cpts)
 
+    def test_infers_domains_and_order_from_cpts(self):
+        cpts = {"travel": self.cpts["travel"], "weather": self.cpts["weather"]}
+        for kwargs in ({}, {"domains": None}):
+            with self.subTest(kwargs=kwargs):
+                net = CPNet(parents=self.parents, cpts=cpts, **kwargs)
+                self.assertEqual(net.variables, ("travel", "weather"))
+                self.assertEqual(net.domains["travel"], ("bike", "walk", "bus"))
+                self.assertEqual(net.domains["weather"], ("sun", "rain"))
+                self.assertEqual(
+                    net.outcome({"travel": "bus", "weather": "rain"}).values,
+                    ("bus", "rain"),
+                )
+
+    def test_inferred_domains_validate_other_rows_and_parent_values(self):
+        cpts = {
+            "weather": self.cpts["weather"],
+            "travel": {
+                ("sun",): ("bike", "walk", "bus"),
+                ("rain",): ("walk", "bus"),
+            },
+        }
+        with self.assertRaisesRegex(ValueError, "travel.*ranking must order its domain"):
+            CPNet(parents=self.parents, cpts=cpts)
+        cpts["travel"] = {("snow",): ("bike", "walk", "bus")}
+        with self.assertRaisesRegex(ValueError, "travel: invalid parent assignment"):
+            CPNet(parents=self.parents, cpts=cpts)
+
+    def test_empty_cpt_requires_an_explicit_domain(self):
+        cpts = {"weather": self.cpts["weather"], "travel": {}}
+        with self.assertRaisesRegex(ValueError, "travel: cannot infer a domain"):
+            CPNet(parents=self.parents, cpts=cpts)
+        net = CPNet(domains=self.domains, parents=self.parents, cpts=cpts)
+        self.assertEqual(net.cpts["travel"], {})
+        self.assertEqual(net.domains["travel"], ("walk", "bus", "bike"))
+
+    def test_explicit_domain_rejects_values_omitted_from_every_ranking(self):
+        cpts = {**self.cpts, "travel": {("sun",): ("bike", "bus")}}
+        with self.assertRaisesRegex(ValueError, "travel.*ranking must order its domain"):
+            CPNet(domains=self.domains, parents=self.parents, cpts=cpts)
+        with self.assertRaisesRegex(ValueError, "requires at least one variable"):
+            CPNet(domains={}, cpts=cpts)
+
     def test_network_uses_one_immutable_source_of_truth(self):
         self.cpts["travel"].clear()
         self.domains["weather"] = ("rain",)

@@ -177,16 +177,19 @@ reproduces a Python run with the same options and Python version.
 | `paribus.io` | CRISNER preference specification and dominance-query XML export. |
 | `paribus.plot` | Dependency graph layouts and Matplotlib drawing. |
 
-To build a network with the `CPNet` constructor, give each variable its
-own domain, list parents in CPT key order, and put the most preferred value
-first in each ranking.
+To build a network with the `CPNet` constructor, list parents in CPT key
+order and put the most preferred value first in each ranking. When `domains`
+is omitted or `None`, the constructor infers each domain from that variable's
+first specified CPT row. Supply `domains` to include variables with no
+specified rows, choose the variable and domain order, or catch values left
+out of every row. Each specified ranking must contain exactly the values of
+its variable's domain.
 
 ```python
 from paribus import CPNet
 from paribus.io import preference_xml
 
 net = CPNet(
-    domains={"weather": ("sun", "rain"), "travel": ("walk", "bus", "bike")},
     parents={"travel": ("weather",)},
     cpts={
         "weather": {(): ("sun", "rain")},
@@ -205,7 +208,8 @@ For code migrating from the GenCPnet port, the existing public names are
 available under `paribus`, and `ConditionalPreferenceNetwork` is an alias
 for `CPNet`. If you instantiated the old model directly with a graph and a
 common domain, supply `domains`, `parents`, and `cpts` to `CPNet`. The network
-derives its variable order from `domains` and its graph from `parents`. The
+takes its variable order from `domains` when supplied and from `cpts`
+otherwise. The graph comes from `parents`. The
 `domain` convenience property remains available for homogeneous networks.
 
 A missing CPT row supplies no improving flip in a dominance search. A search

@@ -56,11 +56,29 @@ def forward_sweep(net: CPNet, evidence: Mapping[str, Value] | None = None) -> Ou
 
 
 def count_enumerate_outcomes(net: CPNet, verbose: bool = True) -> tuple[int, int]:
-    """Return the numbers of complete outcomes and unordered outcome pairs.
+    r"""Return the numbers of complete outcomes and unordered outcome pairs.
 
-    Multiply the domain sizes, then count the possible pairs of distinct
-    outcomes. No assignments or pairs are generated. Print both counts
-    with thousands separators when verbose is true.
+    For a CP-net with variables :math:`X_1,\ldots,X_n`, let :math:`d_i` be the
+    number of values in :math:`X_i`’s domain. ``count_enumerate_outcomes``
+    returns ``(N, P)``, where:
+
+    .. math::
+
+        N=\prod_{i=1}^{n}d_i
+
+    is the number of complete outcomes, since each outcome chooses one value
+    per variable, and
+
+    .. math::
+
+        P=\binom{N}{2}=\frac{N(N-1)}{2}
+
+    is the number of unordered pairs of distinct outcomes, one pair check
+    per pair.
+
+    For four binary variables, the function returns :math:`(16,120)`.
+
+    Print both counts with thousands separators when verbose is true.
     """
     outcome_count = prod(len(domain) for domain in net.domains.values())
     pair_checks = comb(outcome_count, 2)
@@ -77,7 +95,9 @@ def enumerate_outcomes(net: CPNet, rank: bool = False) -> set[Outcome] | tuple[O
     for tie-breaking when rank is true. Ranking requires complete CPTs.
 
     If the number of unordered pairs exceeds 10,000, issue a UserWarning
-    and return None before enumerating, even when rank is false.
+    and return None before enumerating, even when rank is false. See
+    :func:`count_enumerate_outcomes <paribus.analysis.count_enumerate_outcomes>`
+    for the outcome and pair-count formulas.
     """
     _, pair_checks = count_enumerate_outcomes(net, verbose=False)
     if pair_checks > 10_000:
@@ -106,7 +126,9 @@ def enumerate_outcomes_lazy(net: CPNet) -> Iterator[Outcome]:
     forward_sweep(net). Outcomes use the network's declared variable order.
 
     The iterator holds one branch of the traversal at a time. It raises
-    ValueError on iteration if any CPT is incomplete.
+    ValueError on iteration if any CPT is incomplete. To estimate the size
+    of the outcome space, see
+    :func:`count_enumerate_outcomes <paribus.analysis.count_enumerate_outcomes>`.
     """
     variables = net.variables
     for variable in variables:

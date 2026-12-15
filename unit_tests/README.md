@@ -1,6 +1,6 @@
 # Unit tests for paribus
 
-The suite contains 43 tests in four Python scripts. It uses the standard
+The suite contains 45 tests in four Python scripts. It uses the standard
 library's unittest discovery. After installing paribus, run this command from
 the repository root. The Agg backend lets the plotting test run without a display.
 
@@ -41,7 +41,7 @@ MPLBACKEND=Agg python -m unittest discover -s unit_tests -v
 
 ## Shared model and API boundaries
 
-[test_model.py](test_model.py) contains seventeen tests.
+[test_model.py](test_model.py) contains nineteen tests.
 
 - Infer domains and variable order when domains are omitted or set to None.
 - Check that inferred domains still validate later rankings and parent values.
@@ -70,6 +70,8 @@ MPLBACKEND=Agg python -m unittest discover -s unit_tests -v
   all variables. Reject invalid sample sizes and types.
 - Check the numerical population order for each city type, ties, built-in
   travel labels, and sampling without the city-type parent.
+- Check space and underscore aliases for custom and default parent mappings
+  and reject conflicting declarations.
 
 ## Forward sweep
 

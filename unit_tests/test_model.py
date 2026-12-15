@@ -234,3 +234,27 @@ class RandomCPTs(TestCase):
         parents = {"population": ("city_type",)}
         cpts = generate_random_cpts(0, domains, parents, n_domains=1)
         self.assertEqual(cpts, {"population": {(): ((100, 200), (10, 20))}})
+
+    def test_spaces_and_underscores_match_custom_and_default_parents(self):
+        small, large = (10, 20), (100, 200)
+        domains = {
+            "city type": ("urban", "suburban"),
+            "population": (small, large),
+            "arrival_time": ("morning", "night"),
+            "season": ("summer", "winter"),
+        }
+        parents = {"population": ("city_type",), "arrival time": ("season",)}
+        cpts = generate_random_cpts(1, domains, parents, n_domains="all")
+        self.assertEqual(tuple(cpts), tuple(domains))
+        self.assertEqual(cpts["population"], {("urban",): (large, small), ("suburban",): (small, large)})
+        self.assertEqual(tuple(cpts["arrival_time"]), (("summer",), ("winter",)))
+        self.assertEqual(cpts, generate_random_cpts(1, domains, n_domains="all"))
+
+    def test_conflicting_variable_aliases_are_rejected(self):
+        domains = {"city type": ("urban",), "city_type": ("rural",)}
+        with self.assertRaisesRegex(ValueError, "ambiguous variable names"):
+            generate_random_cpts(seed=1, domains=domains)
+
+        domains = {"city type": ("urban",)}
+        with self.assertRaisesRegex(ValueError, "parent list specified more than once"):
+            generate_random_cpts(1, domains, parents={"city type": (), "city_type": ()})

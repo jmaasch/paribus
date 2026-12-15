@@ -58,6 +58,12 @@ def _population_upper_bound(value: Value) -> int | float:
     )
 
 
+def _variable_alias(name: str) -> str:
+    if not isinstance(name, str) or not name:
+        raise ValueError("variable names must be nonempty strings")
+    return name.replace(" ", "_")
+
+
 def generate_random_cpts(
     seed: int | None = None,
     domains: Mapping[str, Sequence[Value]] | None = None,
@@ -69,6 +75,10 @@ def generate_random_cpts(
     A missing domain or parent mapping uses the corresponding mapping from
     the custom travel tutorial. Default dependencies are restricted to the
     supplied domains when using a custom domain mapping.
+
+    Spaces and underscores are interchangeable when matching names in
+    `parents` to `domains`. The CPT keys use the original names from
+    `domains`. Declare each variable with a single spelling.
 
     With `n_domains=None`, the sample size is uniform from one through the
     number of variables. Use `n_domains="all"` to keep every variable and its
@@ -103,20 +113,38 @@ def generate_random_cpts(
             "arrival_time": ("morning", "midday", "evening", "night"),
             "nature": ("beach", "mountains", "forest", "desert", "lakes", "none"),
         }
+    domain_names = {}
+    for name in domains:
+        alias = _variable_alias(name)
+        if alias in domain_names:
+            raise ValueError(f"ambiguous variable names {domain_names[alias]!r} and {name!r}")
+        domain_names[alias] = name
+
+    use_default_parents = parents is None
     if parents is None:
-        travel_parents = {
+        parents = {
             "usd_strength": ("gdp",),
             "population": ("city_type",),
             "arrival_time": ("season",),
             "nature": ("climate", "season"),
         }
-        parents = {
-            variable: tuple(parent for parent in ordered_parents if parent in domains)
-            for variable, ordered_parents in travel_parents.items()
-            if variable in domains
-        }
 
-    net = CPNet(domains=domains, parents=parents)
+    resolved_parents = {}
+    for child, ordered_parents in parents.items():
+        variable = domain_names.get(_variable_alias(child), child)
+        if use_default_parents and variable not in domains:
+            continue
+        if variable in resolved_parents:
+            raise ValueError(f"{variable}: parent list specified more than once")
+        declared_parents = tuple(
+            domain_names.get(_variable_alias(parent), parent) for parent in ordered_parents
+        )
+        if use_default_parents:
+            declared_parents = tuple(parent for parent in declared_parents if parent in domains)
+        resolved_parents[variable] = declared_parents
+
+    net = CPNet(domains=domains, parents=resolved_parents)
+    city_type = domain_names.get("city_type")
     rng = Random(seed)
     variables = net.variables
     total = len(variables)
@@ -149,7 +177,7 @@ def generate_random_cpts(
             lower_first = tuple(sorted(values, key=_population_upper_bound))
             higher_first = tuple(sorted(values, key=_population_upper_bound, reverse=True))
             city_type_index = (
-                retained_parents.index("city_type") if "city_type" in retained_parents else None
+                retained_parents.index(city_type) if city_type in retained_parents else None
             )
             cpts[variable] = {
                 assignment: higher_first

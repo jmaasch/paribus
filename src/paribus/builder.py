@@ -69,21 +69,25 @@ def generate_random_cpts(
     domains: Mapping[str, Sequence[Value]] | None = None,
     parents: Mapping[str, Sequence[str]] | None = None,
     n_domains: int | Literal["all"] | None = None,
-) -> tuple[dict[str, dict[Assignment, Ranking]], dict[str, tuple[str, ...]]]:
-    """Return the CPTs and parent mapping for a sample of variables.
+) -> tuple[
+    dict[str, dict[Assignment, Ranking]],
+    dict[str, tuple[str, ...]],
+    dict[str, tuple[Value, ...]],
+]:
+    """Return the CPTs, parent mapping, and domains for a sample of variables.
 
     A missing domain or parent mapping uses the corresponding mapping from
     the custom travel tutorial. Default dependencies are restricted to the
     supplied domains when using a custom domain mapping.
 
     Spaces and underscores are interchangeable when matching names in
-    `parents` to `domains`. Both returned mappings use the original names from
+    `parents` to `domains`. All returned mappings use the original names from
     `domains`. Declare each variable with a single spelling.
 
     With `n_domains=None`, the sample size is uniform from one through the
     number of variables. Use `n_domains="all"` to keep every variable and its
     parents, or pass an integer from zero through the number of variables
-    to sample exactly that many without replacement. Zero returns two empty
+    to sample exactly that many without replacement. Zero returns three empty
     dictionaries.
 
     Only dependencies between sampled variables are retained, in the original
@@ -104,8 +108,18 @@ def generate_random_cpts(
     Returns
     -------
     tuple
-        `(cpts, sampled_parents)`. The parent mapping has one entry per CPT,
-        with an ordered tuple of sampled parents or `()` for a root.
+        `(cpts, sampled_parents, sampled_domains)`. The mappings contain
+        the same variables. Each parent tuple preserves the retained parents'
+        order. Each domain tuple preserves the original order of values.
+
+    Notes
+    -----
+    Build the sampled network with
+    `CPNet(domains=sampled_domains, parents=sampled_parents, cpts=cpts)`.
+    Passing the full input domains declares unsampled variables as well.
+    Their CPTs are empty, so forward sweep on that network raises an
+    incomplete-CPT error. Use `n_domains="all"` to generate tables for every
+    input variable.
     """
     if domains is None:
         domains = {
@@ -201,4 +215,5 @@ def generate_random_cpts(
             rng.shuffle(ranking)
             table[assignment] = tuple(ranking)
         cpts[variable] = table
-    return cpts, sampled_parents
+    sampled_domains = {variable: net.domains[variable] for variable in cpts}
+    return cpts, sampled_parents, sampled_domains

@@ -140,9 +140,11 @@ class RandomCPTs(TestCase):
         sample_sizes = set()
         retained_parent_counts = set()
         for seed in range(40):
-            cpts, sampled_parents = generate_random_cpts(seed, domains, parents)
-            self.assertEqual((cpts, sampled_parents), generate_random_cpts(seed, domains, parents))
+            result = generate_random_cpts(seed, domains, parents)
+            cpts, sampled_parents, sampled_domains = result
+            self.assertEqual(result, generate_random_cpts(seed, domains, parents))
             self.assertTrue(cpts.keys() <= domains.keys())
+            self.assertEqual(sampled_domains, {variable: tuple(domains[variable]) for variable in cpts})
             sample_sizes.add(len(cpts))
             expected_parents = {
                 variable: tuple(parent for parent in parents.get(variable, ()) if parent in cpts)
@@ -156,23 +158,29 @@ class RandomCPTs(TestCase):
                     self.assertCountEqual(ranking, domains[variable])
             if "child" in cpts:
                 retained_parent_counts.add(len(sampled_parents["child"]))
-            CPNet({variable: domains[variable] for variable in cpts}, sampled_parents, cpts)
+            CPNet(sampled_domains, sampled_parents, cpts)
         self.assertEqual(sample_sizes, {1, 2, 3})
         self.assertEqual(retained_parent_counts, {0, 1, 2})
         self.assertEqual(domains["child"], [1, 2, 3])
         self.assertEqual(parents, {"child": ["second", "first"]})
 
     def test_defaults_apply_independently(self):
-        default_cpts, default_parents = generate_random_cpts(seed=9)
-        self.assertEqual((default_cpts, default_parents), generate_random_cpts(seed=9))
+        default_result = generate_random_cpts(seed=9)
+        default_cpts, default_parents, default_domains = default_result
+        self.assertEqual(default_result, generate_random_cpts(seed=9))
         self.assertTrue(default_cpts)
-        root_cpts, root_parents = generate_random_cpts(seed=9, parents={})
+        CPNet(default_domains, default_parents, default_cpts)
+        root_cpts, root_parents, root_domains = generate_random_cpts(seed=9, parents={})
         self.assertEqual(root_parents, dict.fromkeys(root_cpts, ()))
+        self.assertEqual(root_domains, default_domains)
         for table in root_cpts.values():
             self.assertEqual(list(table), [()])
-        cpts, sampled_parents = generate_random_cpts(seed=9, domains={"arrival_time": ["morning"]})
+        cpts, sampled_parents, sampled_domains = generate_random_cpts(
+            seed=9, domains={"arrival_time": ["morning"]}
+        )
         self.assertEqual(cpts, {"arrival_time": {(): ("morning",)}})
         self.assertEqual(sampled_parents, {"arrival_time": ()})
+        self.assertEqual(sampled_domains, {"arrival_time": ("morning",)})
 
     def test_unseeded_generation_leaves_global_random_state_unchanged(self):
         original_state = random.getstate()
@@ -184,23 +192,28 @@ class RandomCPTs(TestCase):
         parents = {"travel": ("day", "weather")}
         for size in range(len(domains) + 1):
             with self.subTest(size=size):
-                cpts, sampled_parents = generate_random_cpts(4, domains, parents, n_domains=size)
+                cpts, sampled_parents, sampled_domains = generate_random_cpts(
+                    4, domains, parents, n_domains=size
+                )
                 self.assertEqual(len(cpts), size)
                 self.assertTrue(cpts.keys() <= domains.keys())
                 self.assertEqual(sampled_parents.keys(), cpts.keys())
+                self.assertEqual(tuple(sampled_domains), tuple(cpts))
                 for variable, table in cpts.items():
                     parent_domains = [domains[p] for p in parents.get(variable, ()) if p in cpts]
                     self.assertEqual(list(table), list(product(*parent_domains)))
                     for ranking in table.values():
                         self.assertCountEqual(ranking, domains[variable])
 
-        all_cpts, all_parents = generate_random_cpts(4, domains, parents, n_domains="all")
+        all_result = generate_random_cpts(4, domains, parents, n_domains="all")
+        all_cpts, all_parents, all_domains = all_result
         self.assertEqual(tuple(all_cpts), tuple(domains))
         self.assertEqual(
-            (all_cpts, all_parents), generate_random_cpts(4, domains, parents, n_domains=len(domains))
+            all_result, generate_random_cpts(4, domains, parents, n_domains=len(domains))
         )
         self.assertEqual(all_parents, {"weather": (), "travel": ("day", "weather"), "day": ()})
-        CPNet(domains, all_parents, all_cpts)
+        self.assertEqual(all_domains, domains)
+        CPNet(all_domains, all_parents, all_cpts)
 
     def test_invalid_sample_sizes(self):
         for size in (-1, 3, "two"):
@@ -228,22 +241,25 @@ class RandomCPTs(TestCase):
             for season, city in product(domains["season"], domains["city_type"])
         }
         for seed in (1, 5):
-            cpts, sampled_parents = generate_random_cpts(seed, domains, parents, n_domains="all")
+            cpts, sampled_parents, sampled_domains = generate_random_cpts(
+                seed, domains, parents, n_domains="all"
+            )
             self.assertEqual(cpts["population"], expected_table)
-            CPNet(domains, sampled_parents, cpts)
+            CPNet(sampled_domains, sampled_parents, cpts)
 
     def test_population_handles_default_labels_and_missing_city_type(self):
         lower_first = ("pop <= 100k", "100k < pop <= 500k", "500k < pop <= 1M", "pop > 1M")
-        all_cpts, _ = generate_random_cpts(seed=1, n_domains="all")
+        all_cpts, _, _ = generate_random_cpts(seed=1, n_domains="all")
         population_cpt = all_cpts["population"]
         self.assertEqual(population_cpt[("urban",)], lower_first[::-1])
         self.assertEqual(population_cpt[("rural",)], lower_first)
 
         domains = {"city_type": ("urban",), "population": ((100, 200), (10, 20))}
         parents = {"population": ("city_type",)}
-        cpts, sampled_parents = generate_random_cpts(0, domains, parents, n_domains=1)
+        cpts, sampled_parents, sampled_domains = generate_random_cpts(0, domains, parents, n_domains=1)
         self.assertEqual(cpts, {"population": {(): ((100, 200), (10, 20))}})
         self.assertEqual(sampled_parents, {"population": ()})
+        self.assertEqual(sampled_domains, {"population": domains["population"]})
 
     def test_spaces_and_underscores_match_custom_and_default_parents(self):
         small, large = (10, 20), (100, 200)
@@ -254,14 +270,15 @@ class RandomCPTs(TestCase):
             "season": ("summer", "winter"),
         }
         parents = {"population": ("city_type",), "arrival time": ("season",)}
-        cpts, sampled_parents = generate_random_cpts(1, domains, parents, n_domains="all")
+        result = generate_random_cpts(1, domains, parents, n_domains="all")
+        cpts, sampled_parents, sampled_domains = result
         self.assertEqual(tuple(cpts), tuple(domains))
         self.assertEqual(cpts["population"], {("urban",): (large, small), ("suburban",): (small, large)})
         self.assertEqual(tuple(cpts["arrival_time"]), (("summer",), ("winter",)))
         self.assertEqual(sampled_parents["population"], ("city type",))
         self.assertEqual(sampled_parents["arrival_time"], ("season",))
-        self.assertEqual((cpts, sampled_parents), generate_random_cpts(1, domains, n_domains="all"))
-        CPNet(domains, sampled_parents, cpts)
+        self.assertEqual(result, generate_random_cpts(1, domains, n_domains="all"))
+        CPNet(sampled_domains, sampled_parents, cpts)
 
     def test_conflicting_variable_aliases_are_rejected(self):
         domains = {"city type": ("urban",), "city_type": ("rural",)}

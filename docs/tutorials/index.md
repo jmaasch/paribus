@@ -10,7 +10,7 @@ Define nine travel variables and their preference tables by hand. Draw the depen
 
 ## Generate random conditional preference tables
 
-Sample variables and preference tables from custom domains and parent relationships, build a CP-net from the result, and try the built-in travel defaults.
+Generate CPTs, sampled parents, and sampled domains from custom inputs or the built-in travel defaults. Use all three returned mappings to build a complete sampled CP-net for forward sweep.
 
 {doc}`Read the random CPT tutorial <generate_random_cpts>` · {download}`Download generate_random_cpts.ipynb <generate_random_cpts.ipynb>`
 

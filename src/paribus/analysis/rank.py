@@ -36,6 +36,10 @@ def forward_sweep(net: CPNet, evidence: Mapping[str, Value] | None = None) -> Ou
 
     Raise ValueError for an incomplete CPT or evidence outside the network's
     variables or domains.
+
+    Every variable declared in the network needs a complete CPT. When using
+    `generate_random_cpts`, construct the network with the returned CPTs,
+    sampled parents, and sampled domains.
     """
     assignment = {} if evidence is None else dict(evidence)
     for variable, value in assignment.items():

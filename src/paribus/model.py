@@ -40,6 +40,12 @@ class CPNet:
     CPT keys give parent values in the variable's declared parent order, with
     () used for a root. Each specified row must rank all of its variable's
     values, most preferred first. A missing row is unspecified.
+
+    Every declared variable is included in the network. The model validates
+    and stores read-only copies of CPTs, with an empty table for each
+    declared variable whose CPT was omitted. Forward sweep requires complete
+    CPTs for all declared variables. When building a sampled network from
+    `generate_random_cpts`, pass the returned CPTs, parents, and domains together.
     """
 
     domains: Mapping[str, Sequence[Value]] | None = None

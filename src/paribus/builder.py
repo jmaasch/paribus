@@ -11,6 +11,13 @@ from .model import Assignment, CPNet, Ranking, Value
 
 __all__ = ["PreferenceStatement", "build_cpnet", "generate_random_cpts"]
 
+_TRAVEL_POPULATION_UPPER_BOUNDS = {
+    "pop > 1M": float("inf"),
+    "500k < pop <= 1M": 1_000_000,
+    "100k < pop <= 500k": 500_000,
+    "pop <= 100k": 100_000,
+}
+
 
 @dataclass(frozen=True, slots=True)
 class PreferenceStatement:
@@ -37,6 +44,20 @@ def build_cpnet(
     raise NotImplementedError("building CP-nets from preference statements is not implemented")
 
 
+def _population_upper_bound(value: Value) -> int | float:
+    if isinstance(value, tuple) and len(value) == 2 and all(
+        isinstance(bound, Integral) and not isinstance(bound, bool) for bound in value
+    ):
+        return int(value[1])
+    if isinstance(value, Integral) and not isinstance(value, bool):
+        return int(value)
+    if isinstance(value, str) and value in _TRAVEL_POPULATION_UPPER_BOUNDS:
+        return _TRAVEL_POPULATION_UPPER_BOUNDS[value]
+    raise ValueError(
+        f"population: expected an integer, a pair of integers, or a built-in travel label; got {value!r}"
+    )
+
+
 def generate_random_cpts(
     seed: int | None = None,
     domains: Mapping[str, Sequence[Value]] | None = None,
@@ -56,9 +77,15 @@ def generate_random_cpts(
     CPT dictionary.
 
     Only dependencies between sampled variables are retained, in the original
-    parent order. For each retained parent assignment, independently shuffle
-    the variable's full domain to obtain its ranking. A variable with no
-    retained parents has a single row keyed by `()`.
+    parent order. A variable with no retained parents has a single row keyed
+    by `()`. Each row ranks the variable's full domain.
+
+    Population rankings use the second integer of each population pair,
+    the value itself for an integer, or the upper bound of a built-in travel
+    label. Urban rows and rows without a retained `city_type` parent rank
+    larger bounds first. Other city types rank smaller bounds first.
+    Equal bounds follow the supplied domain order. For every
+    other variable, each row's ranking is shuffled independently.
 
     An integer seed makes results reproducible for the same ordered inputs.
     With `seed=None`, Python initializes an independent random stream without
@@ -115,9 +142,25 @@ def generate_random_cpts(
     for variable in variables:
         if variable not in sampled:
             continue
-        parent_domains = (net.domains[parent] for parent in net.parents[variable] if parent in sampled)
+        retained_parents = tuple(parent for parent in net.parents[variable] if parent in sampled)
+        assignments = product(*(net.domains[parent] for parent in retained_parents))
+        if variable == "population":
+            values = net.domains[variable]
+            lower_first = tuple(sorted(values, key=_population_upper_bound))
+            higher_first = tuple(sorted(values, key=_population_upper_bound, reverse=True))
+            city_type_index = (
+                retained_parents.index("city_type") if "city_type" in retained_parents else None
+            )
+            cpts[variable] = {
+                assignment: higher_first
+                if city_type_index is None or assignment[city_type_index] == "urban"
+                else lower_first
+                for assignment in assignments
+            }
+            continue
+
         table = {}
-        for assignment in product(*parent_domains):
+        for assignment in assignments:
             ranking = list(net.domains[variable])
             rng.shuffle(ranking)
             table[assignment] = tuple(ranking)

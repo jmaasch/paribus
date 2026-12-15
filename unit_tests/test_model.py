@@ -201,3 +201,36 @@ class RandomCPTs(TestCase):
         for size in (1.5, True):
             with self.subTest(size=size), self.assertRaisesRegex(TypeError, "n_domains"):
                 generate_random_cpts(domains={"a": (1,), "b": (2,)}, parents={}, n_domains=size)
+
+    def test_population_ranks_by_second_integer_and_city_type(self):
+        small, medium, large, tied = (20, 40), (10, 100), (0, 500), (0, 100)
+        domains = {
+            "season": ("winter", "summer"),
+            "city_type": ("urban", "suburban", "rural"),
+            "population": (medium, large, small, tied),
+        }
+        parents = {"population": ("season", "city_type")}
+        expected = {
+            "urban": (large, medium, tied, small),
+            "suburban": (small, medium, tied, large),
+            "rural": (small, medium, tied, large),
+        }
+        expected_table = {
+            (season, city): expected[city]
+            for season, city in product(domains["season"], domains["city_type"])
+        }
+        for seed in (1, 5):
+            cpts = generate_random_cpts(seed, domains, parents, n_domains="all")
+            self.assertEqual(cpts["population"], expected_table)
+            CPNet(domains, parents, cpts)
+
+    def test_population_handles_default_labels_and_missing_city_type(self):
+        lower_first = ("pop <= 100k", "100k < pop <= 500k", "500k < pop <= 1M", "pop > 1M")
+        population_cpt = generate_random_cpts(seed=1, n_domains="all")["population"]
+        self.assertEqual(population_cpt[("urban",)], lower_first[::-1])
+        self.assertEqual(population_cpt[("rural",)], lower_first)
+
+        domains = {"city_type": ("urban",), "population": ((100, 200), (10, 20))}
+        parents = {"population": ("city_type",)}
+        cpts = generate_random_cpts(0, domains, parents, n_domains=1)
+        self.assertEqual(cpts, {"population": {(): ((100, 200), (10, 20))}})

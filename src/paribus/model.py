@@ -8,7 +8,7 @@ from types import MappingProxyType
 
 import networkx as nx
 
-Value = str | int
+Value = str | int | tuple[int, int]
 Assignment = tuple[Value, ...]
 Ranking = tuple[Value, ...]
 

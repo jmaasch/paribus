@@ -8,6 +8,12 @@ Define nine travel variables and their preference tables by hand. Draw the depen
 
 {doc}`Read the custom travel tutorial <custom_travel_cpnet>` · {download}`Download custom_travel_cpnet.ipynb <custom_travel_cpnet.ipynb>`
 
+## Generate random conditional preference tables
+
+Sample variables and preference tables from custom domains and parent relationships, build a CP-net from the result, and try the built-in travel defaults.
+
+{doc}`Read the random CPT tutorial <generate_random_cpts>` · {download}`Download generate_random_cpts.ipynb <generate_random_cpts.ipynb>`
+
 ## Forward sweep
 
 Find the optimal outcome of a complete acyclic CP-net, then see how fixed evidence changes the result in three generated networks.
@@ -137,6 +143,7 @@ For dependency plots, use `paribus.plot.draw_cpnet(net)` and save the returned a
 :maxdepth: 1
 
 custom_travel_cpnet
+generate_random_cpts
 forward_sweep
 enumerate_outcomes
 dominance_and_rank

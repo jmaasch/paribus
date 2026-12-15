@@ -13,6 +13,15 @@ The tables list the implemented public interfaces. Signatures and descriptions a
    paribus.DominanceQuery
 ```
 
+## Builders
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated/
+
+   paribus.builder.generate_random_cpts
+```
+
 ## Analysis
 
 ```{eval-rst}

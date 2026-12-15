@@ -1,5 +1,6 @@
 """Model, generate, and visualize conditional preference networks."""
 
+from .builder import generate_random_cpts
 from .model import CPNet, ConditionalPreferenceNetwork, DominanceQuery, Outcome
 from .plot import dependency_layout, draw_cpnet
 
@@ -21,6 +22,7 @@ __all__ = [
     "Outcome",
     "dependency_layout",
     "draw_cpnet",
+    "generate_random_cpts",
     *_GENERATOR_EXPORTS,
 ]
 

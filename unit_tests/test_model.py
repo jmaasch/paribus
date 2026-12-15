@@ -1,10 +1,12 @@
+from itertools import product
+import random
 from unittest import TestCase
 from xml.etree import ElementTree as ET
 
 from paribus import CPNet, ConditionalPreferenceNetwork, Outcome
 from paribus.analysis.dominance import compare
 from paribus.analysis.rank import optimal_outcomes, ordering_layers
-from paribus.builder import PreferenceStatement, build_cpnet
+from paribus.builder import PreferenceStatement, build_cpnet, generate_random_cpts
 from paribus.gencpnet import generate_cpnet, generate_outcome_pair
 from paribus.io import outcomes_to_dataframe, preference_xml, query_xml
 from paribus.plot import dependency_layout
@@ -129,3 +131,46 @@ class OutcomeDataFrame(TestCase):
         self.assertEqual(outcomes_to_dataframe(set()).shape, (0, 0))
         with self.assertRaisesRegex(ValueError, "same variables"):
             outcomes_to_dataframe({Outcome(("weather",), ("sun",)), Outcome(("distance",), (2,))})
+
+
+class RandomCPTs(TestCase):
+    def test_samples_variables_and_builds_complete_tables_in_parent_order(self):
+        domains = {"child": [1, 2, 3], "first": ["a", "b"], "second": ["c", "d"]}
+        parents = {"child": ["second", "first"]}
+        sample_sizes = set()
+        retained_parent_counts = set()
+        for seed in range(40):
+            cpts = generate_random_cpts(seed, domains, parents)
+            self.assertEqual(cpts, generate_random_cpts(seed, domains, parents))
+            self.assertTrue(cpts.keys() <= domains.keys())
+            sample_sizes.add(len(cpts))
+            sampled_parents = {
+                variable: tuple(parent for parent in parents.get(variable, ()) if parent in cpts)
+                for variable in cpts
+            }
+            for variable, table in cpts.items():
+                parent_domains = [domains[parent] for parent in sampled_parents[variable]]
+                self.assertEqual(list(table), list(product(*parent_domains)))
+                for ranking in table.values():
+                    self.assertCountEqual(ranking, domains[variable])
+            if "child" in cpts:
+                retained_parent_counts.add(len(sampled_parents["child"]))
+            CPNet({variable: domains[variable] for variable in cpts}, sampled_parents, cpts)
+        self.assertEqual(sample_sizes, {1, 2, 3})
+        self.assertEqual(retained_parent_counts, {0, 1, 2})
+        self.assertEqual(domains["child"], [1, 2, 3])
+        self.assertEqual(parents, {"child": ["second", "first"]})
+
+    def test_defaults_apply_independently(self):
+        default_cpts = generate_random_cpts(seed=9)
+        self.assertEqual(default_cpts, generate_random_cpts(seed=9))
+        self.assertTrue(default_cpts)
+        for table in generate_random_cpts(seed=9, parents={}).values():
+            self.assertEqual(list(table), [()])
+        cpts = generate_random_cpts(seed=9, domains={"arrival_time": ["morning"]})
+        self.assertEqual(cpts, {"arrival_time": {(): ("morning",)}})
+
+    def test_unseeded_generation_leaves_global_random_state_unchanged(self):
+        original_state = random.getstate()
+        generate_random_cpts(domains={"a": [1, 2], "b": [3, 4]}, parents={})
+        self.assertEqual(random.getstate(), original_state)

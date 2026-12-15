@@ -11,6 +11,7 @@
 article h1, article h2 { font-family: var(--paribus-serif); font-weight: 400; }
 article h1 { font-size: clamp(2.75rem, 4.5vw, 4.25rem); letter-spacing: -.025em; }
 article h2 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
+#build-and-analyze-the-sampled-cp-net:target > h2,
 #sample-an-eight-variable-travel-model:target > h2 { background-color: transparent; }
 .sidebar-brand-text { font-family: var(--paribus-serif); font-size: 2rem; }
 article img { height: auto; max-width: 100%; }

@@ -69,22 +69,22 @@ def generate_random_cpts(
     domains: Mapping[str, Sequence[Value]] | None = None,
     parents: Mapping[str, Sequence[str]] | None = None,
     n_domains: int | Literal["all"] | None = None,
-) -> dict[str, dict[Assignment, Ranking]]:
-    """Sample variables and generate a complete CPT for each sampled variable.
+) -> tuple[dict[str, dict[Assignment, Ranking]], dict[str, tuple[str, ...]]]:
+    """Return the CPTs and parent mapping for a sample of variables.
 
     A missing domain or parent mapping uses the corresponding mapping from
     the custom travel tutorial. Default dependencies are restricted to the
     supplied domains when using a custom domain mapping.
 
     Spaces and underscores are interchangeable when matching names in
-    `parents` to `domains`. The CPT keys use the original names from
+    `parents` to `domains`. Both returned mappings use the original names from
     `domains`. Declare each variable with a single spelling.
 
     With `n_domains=None`, the sample size is uniform from one through the
     number of variables. Use `n_domains="all"` to keep every variable and its
     parents, or pass an integer from zero through the number of variables
-    to sample exactly that many without replacement. Zero returns an empty
-    CPT dictionary.
+    to sample exactly that many without replacement. Zero returns two empty
+    dictionaries.
 
     Only dependencies between sampled variables are retained, in the original
     parent order. A variable with no retained parents has a single row keyed
@@ -100,6 +100,12 @@ def generate_random_cpts(
     An integer seed makes results reproducible for the same ordered inputs.
     With `seed=None`, Python initializes an independent random stream without
     a fixed seed. The input mappings and global random state are unchanged.
+
+    Returns
+    -------
+    tuple
+        `(cpts, sampled_parents)`. The parent mapping has one entry per CPT,
+        with an ordered tuple of sampled parents or `()` for a root.
     """
     if domains is None:
         domains = {
@@ -167,10 +173,12 @@ def generate_random_cpts(
         sampled = set(rng.sample(variables, size))
 
     cpts = {}
+    sampled_parents = {}
     for variable in variables:
         if variable not in sampled:
             continue
         retained_parents = tuple(parent for parent in net.parents[variable] if parent in sampled)
+        sampled_parents[variable] = retained_parents
         assignments = product(*(net.domains[parent] for parent in retained_parents))
         if variable == "population":
             values = net.domains[variable]
@@ -193,4 +201,4 @@ def generate_random_cpts(
             rng.shuffle(ranking)
             table[assignment] = tuple(ranking)
         cpts[variable] = table
-    return cpts
+    return cpts, sampled_parents

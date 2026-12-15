@@ -3,7 +3,9 @@
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import product
+from numbers import Integral
 from random import Random
+from typing import Literal
 
 from .model import Assignment, CPNet, Ranking, Value
 
@@ -39,6 +41,7 @@ def generate_random_cpts(
     seed: int | None = None,
     domains: Mapping[str, Sequence[Value]] | None = None,
     parents: Mapping[str, Sequence[str]] | None = None,
+    n_domains: int | Literal["all"] | None = None,
 ) -> dict[str, dict[Assignment, Ranking]]:
     """Sample variables and generate a complete CPT for each sampled variable.
 
@@ -46,7 +49,12 @@ def generate_random_cpts(
     the custom travel tutorial. Default dependencies are restricted to the
     supplied domains when using a custom domain mapping.
 
-    The sample size is uniform from one through the number of variables.
+    With `n_domains=None`, the sample size is uniform from one through the
+    number of variables. Use `n_domains="all"` to keep every variable and its
+    parents, or pass an integer from zero through the number of variables
+    to sample exactly that many without replacement. Zero returns an empty
+    CPT dictionary.
+
     Only dependencies between sampled variables are retained, in the original
     parent order. For each retained parent assignment, independently shuffle
     the variable's full domain to obtain its ranking. A variable with no
@@ -83,9 +91,28 @@ def generate_random_cpts(
 
     net = CPNet(domains=domains, parents=parents)
     rng = Random(seed)
-    sampled = set(rng.sample(net.variables, rng.randint(1, len(net.variables))))
+    variables = net.variables
+    total = len(variables)
+    if n_domains is None:
+        size = rng.randint(1, total)
+    elif isinstance(n_domains, str):
+        if n_domains != "all":
+            raise ValueError('n_domains must be an integer, "all", or None')
+        size = total
+    elif isinstance(n_domains, Integral) and not isinstance(n_domains, bool):
+        size = int(n_domains)
+        if not 0 <= size <= total:
+            raise ValueError(f"n_domains must be between 0 and {total}; got {size}")
+    else:
+        raise TypeError('n_domains must be an integer, "all", or None')
+
+    if n_domains is not None and size == total:
+        sampled = set(variables)
+    else:
+        sampled = set(rng.sample(variables, size))
+
     cpts = {}
-    for variable in net.variables:
+    for variable in variables:
         if variable not in sampled:
             continue
         parent_domains = (net.domains[parent] for parent in net.parents[variable] if parent in sampled)

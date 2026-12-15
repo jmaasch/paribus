@@ -174,3 +174,30 @@ class RandomCPTs(TestCase):
         original_state = random.getstate()
         generate_random_cpts(domains={"a": [1, 2], "b": [3, 4]}, parents={})
         self.assertEqual(random.getstate(), original_state)
+
+    def test_exact_sample_size_and_all_variables(self):
+        domains = {"weather": ("sun", "rain"), "travel": ("walk", "bus"), "day": (1, 2)}
+        parents = {"travel": ("day", "weather")}
+        for size in range(len(domains) + 1):
+            with self.subTest(size=size):
+                cpts = generate_random_cpts(4, domains, parents, n_domains=size)
+                self.assertEqual(len(cpts), size)
+                self.assertTrue(cpts.keys() <= domains.keys())
+                for variable, table in cpts.items():
+                    parent_domains = [domains[p] for p in parents.get(variable, ()) if p in cpts]
+                    self.assertEqual(list(table), list(product(*parent_domains)))
+                    for ranking in table.values():
+                        self.assertCountEqual(ranking, domains[variable])
+
+        all_cpts = generate_random_cpts(4, domains, parents, n_domains="all")
+        self.assertEqual(tuple(all_cpts), tuple(domains))
+        self.assertEqual(all_cpts, generate_random_cpts(4, domains, parents, n_domains=len(domains)))
+        CPNet(domains, parents, all_cpts)
+
+    def test_invalid_sample_sizes(self):
+        for size in (-1, 3, "two"):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, "n_domains"):
+                generate_random_cpts(domains={"a": (1,), "b": (2,)}, parents={}, n_domains=size)
+        for size in (1.5, True):
+            with self.subTest(size=size), self.assertRaisesRegex(TypeError, "n_domains"):
+                generate_random_cpts(domains={"a": (1,), "b": (2,)}, parents={}, n_domains=size)

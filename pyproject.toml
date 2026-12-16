@@ -19,3 +19,9 @@ gencpnet = "paribus.gencpnet.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.optional-dependencies]
+validation = ["jsonschema>=4.18"]
+
+[tool.setuptools.package-data]
+"paribus.io" = ["schemas/v1/*.schema.json"]

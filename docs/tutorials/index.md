@@ -32,6 +32,13 @@ Follow an improving-flip witness in the travel example, exercise a bounded searc
 
 {doc}`Read the dominance and ranking tutorial <dominance_and_rank>` · {download}`Download dominance_and_rank.ipynb <dominance_and_rank.ipynb>`
 
+## JSON and JSON Lines
+
+Save and reload networks, tables, preferences, graphs, and analysis results.
+Stream large outcome sets one row at a time and validate a document against its schema.
+
+{doc}`Read the JSON tutorial <json>` · {download}`Download json.ipynb <json.ipynb>`
+
 ## Common tasks
 
 ### Generate reproducible CP-nets and XML queries
@@ -147,4 +154,5 @@ generate_random_cpts
 forward_sweep
 enumerate_outcomes
 dominance_and_rank
+json
 ```

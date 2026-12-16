@@ -8,13 +8,15 @@ from types import MappingProxyType
 
 import networkx as nx
 
+from ._serialization import JSONSerializable
+
 Value = str | int | tuple[int, int]
 Assignment = tuple[Value, ...]
 Ranking = tuple[Value, ...]
 
 
 @dataclass(frozen=True, slots=True)
-class Outcome:
+class Outcome(JSONSerializable):
     """A full assignment in the supplied variable order."""
 
     variables: tuple[str, ...]
@@ -29,7 +31,7 @@ class Outcome:
 
 
 @dataclass(frozen=True, slots=True)
-class CPNet:
+class CPNet(JSONSerializable):
     """An acyclic CP-net with ordered domains, parents, and local preferences.
 
     An explicit domain mapping defines the variable and domain order. If
@@ -160,7 +162,7 @@ ConditionalPreferenceNetwork = CPNet
 
 
 @dataclass(frozen=True, slots=True)
-class DominanceQuery:
+class DominanceQuery(JSONSerializable):
     """An ordered pair of proposed outcomes. It does not assert dominance."""
 
     variables: tuple[str, ...]

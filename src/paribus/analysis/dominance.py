@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from enum import Enum
 from operator import index
 
+from .._serialization import JSONSerializable
 from ..model import Assignment, CPNet, Outcome
 from ._common import outcome_values, topological_indices
 
@@ -18,7 +19,7 @@ class DominanceStatus(str, Enum):
 
 
 @dataclass(frozen=True, slots=True)
-class DominanceResult:
+class DominanceResult(JSONSerializable):
     """A directional result with an optional path from worse to better."""
 
     status: DominanceStatus

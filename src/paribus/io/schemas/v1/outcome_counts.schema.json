@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "paribus outcome_counts 1.0.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "object_type",
+    "data"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "object_type": {
+      "const": "outcome_counts"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "outcomes",
+        "pair_checks"
+      ],
+      "properties": {
+        "outcomes": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "pair_checks": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

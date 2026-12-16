@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "paribus induced_preference_graph 1.0.0",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "object_type",
+    "data"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "object_type": {
+      "const": "induced_preference_graph"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "directed",
+        "multigraph",
+        "graph",
+        "nodes",
+        "edges",
+        "edge_direction"
+      ],
+      "properties": {
+        "directed": {
+          "const": true
+        },
+        "multigraph": {
+          "const": false
+        },
+        "graph": {
+          "type": "object"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "variables",
+              "assignment"
+            ],
+            "properties": {
+              "id": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "variables": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "assignment": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/value"
+                },
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "attributes": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "source",
+              "target"
+            ],
+            "properties": {
+              "source": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "target": {
+                "type": [
+                  "integer",
+                  "string"
+                ]
+              },
+              "attributes": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "edge_direction": {
+          "const": "worse_to_better"
+        }
+      },
+      "additionalProperties": false
+    },
+    "metadata": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "value": {
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "int_pair"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

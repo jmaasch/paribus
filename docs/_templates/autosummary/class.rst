@@ -4,4 +4,5 @@
 
 .. autoclass:: {{ objname }}
    :members:
-   :undoc-members:
+   :undoc-members:{% if "to_json" in members %}
+   :inherited-members:{% endif %}

@@ -1,12 +1,20 @@
 # Unit tests for paribus
 
-The suite contains 45 tests in four Python scripts. It uses the standard
+The suite contains 54 tests in five Python scripts. It uses the standard
 library's unittest discovery. After installing paribus, run this command from
 the repository root. The Agg backend lets the plotting test run without a display.
 
 ```bash
 MPLBACKEND=Agg python -m unittest discover -s unit_tests -v
 ```
+
+## JSON and JSON Lines
+
+[test_json.py](test_json.py) contains nine tests. They check sampled and
+incomplete networks, parent order, standalone tables, Unicode, integer pairs,
+metadata, model type checks, analysis results, graphs, seeded configurations,
+large counts, invalid documents, and interrupted and lazy streams. Install
+`python -m pip install -e ".[validation]"` to include the JSON Schema check.
 
 ## GenCPnet counting, sampling, and output
 

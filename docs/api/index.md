@@ -20,6 +20,7 @@ The tables list the implemented public interfaces. Signatures and descriptions a
    :toctree: generated/
 
    paribus.builder.generate_random_cpts
+   paribus.builder.PreferenceStatement
 ```
 
 ## Analysis
@@ -50,6 +51,35 @@ The tables list the implemented public interfaces. Signatures and descriptions a
    paribus.gencpnet.generate_outcome_pair
    paribus.gencpnet.count_cpnets
    paribus.gencpnet.count_dags
+```
+
+## JSON and JSON Lines
+
+The {doc}`JSON tutorial <../tutorials/json>` covers each format and the
+{doc}`version 1 schemas <schemas>` are available for download.
+
+```{toctree}
+:hidden:
+
+schemas
+```
+
+```{eval-rst}
+.. autosummary::
+   :toctree: generated/
+
+   paribus.io.CPT
+   paribus.io.to_dict
+   paribus.io.from_dict
+   paribus.io.to_json
+   paribus.io.from_json
+   paribus.io.write_json
+   paribus.io.read_json
+   paribus.io.write_cpt_json
+   paribus.io.write_jsonl
+   paribus.io.read_jsonl
+   paribus.io.json_schema
+   paribus.io.validate_json
 ```
 
 ## Data conversion, XML, and plotting

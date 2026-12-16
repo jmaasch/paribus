@@ -7,6 +7,7 @@ from numbers import Integral
 from random import Random
 from typing import Literal
 
+from ._serialization import JSONSerializable
 from .model import Assignment, CPNet, Ranking, Value
 
 __all__ = ["PreferenceStatement", "build_cpnet", "generate_random_cpts"]
@@ -20,7 +21,7 @@ _TRAVEL_POPULATION_UPPER_BOUNDS = {
 
 
 @dataclass(frozen=True, slots=True)
-class PreferenceStatement:
+class PreferenceStatement(JSONSerializable):
     """One local ranking for a variable under a named parent assignment."""
 
     variable: str

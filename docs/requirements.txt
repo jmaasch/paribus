@@ -4,3 +4,4 @@ myst-nb==1.4.0
 sphinx-copybutton==0.5.2
 ipykernel==7.4.0
 matplotlib-inline==0.2.2
+jsonschema>=4.18

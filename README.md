@@ -182,7 +182,7 @@ reproduces a Python run with the same options and Python version.
 | `paribus.builder` | `PreferenceStatement` input records and the planned `build_cpnet` function. |
 | `paribus.analysis.dominance` | `get_dominance` for strict dominance with optional witness paths and search limits. |
 | `paribus.analysis.rank` | `forward_sweep` for outcome optimization and `get_rank` for consistent ordering of candidates. |
-| `paribus.io` | CRISNER preference specification and dominance-query XML export. |
+| `paribus.io` | [JSON and JSON Lines](https://jmaasch.github.io/paribus/tutorials/json.html), DataFrame conversion, and CRISNER XML export. |
 | `paribus.plot` | Dependency graph layouts and Matplotlib drawing. |
 
 To build a network with the `CPNet` constructor, list parents in CPT key

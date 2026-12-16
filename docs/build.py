@@ -22,6 +22,7 @@ def main() -> int:
     with TemporaryDirectory(prefix="paribus-docs-") as temporary:
         source = Path(temporary) / "source"
         copytree(docs, source, ignore=ignore_patterns("_build", "__pycache__"))
+        copytree(docs.parent / "src/paribus/io/schemas", source / "_static/schemas")
         for notebook in sorted((docs.parent / "tutorials").glob("*.ipynb")):
             copy2(notebook, source / "tutorials" / notebook.name)
         return sphinx_build([

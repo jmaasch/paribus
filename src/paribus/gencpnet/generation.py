@@ -12,6 +12,7 @@ from random import Random
 import networkx as nx
 import numpy as np
 
+from .._serialization import JSONSerializable
 from ..model import CPNet, DominanceQuery
 
 
@@ -181,7 +182,7 @@ def _nondegenerate(rows, domain_size, parent_count):
     return True
 
 
-class CPNetGenerator:
+class CPNetGenerator(JSONSerializable):
     """Reuse one distribution and random stream to generate nets and queries."""
 
     def __init__(
@@ -199,6 +200,7 @@ class CPNetGenerator:
         self.variables = variable_names(self.n)
         self.domain = tuple(range(1, self.domain_size + 1))
         self._ranking_count = factorial(self.domain_size)
+        self.seed = seed
         self._rng = Random(seed)
         self._codes = _DAGCodes(
             self.n, _table_counts(self.max_indegree, self.domain_size, self.incompleteness)

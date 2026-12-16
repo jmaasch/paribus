@@ -14,11 +14,13 @@ article h2 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
 #build-and-analyze-the-sampled-cp-net:target > h2,
 #sample-an-eight-variable-travel-model:target > h2 { background-color: transparent; }
 .sidebar-brand-text { font-family: var(--paribus-serif); font-size: 2rem; }
+.sidebar-brand-accent { color: var(--color-brand-primary); }
 article img { height: auto; max-width: 100%; }
 
-/* Leave room for the longest API label and its indentation. */
 @media (width > 63em) {
   .sidebar-drawer { flex: 0 0 456px; }
+  .sidebar-drawer:has(.api-sidebar-brand) { flex-basis: auto; width: max-content; }
+  .sidebar-drawer:has(.api-sidebar-brand) .toctree-l2 > .reference { padding-right: .25rem; }
   .sidebar-container { width: 100%; }
   .main, .main .content { min-width: 0; }
 }

@@ -18,9 +18,9 @@ article h2 { font-size: clamp(1.8rem, 3vw, 2.65rem); }
 article img { height: auto; max-width: 100%; }
 
 @media (width > 63em) {
-  .sidebar-drawer { flex: 0 0 456px; }
-  .sidebar-drawer:has(.api-sidebar-brand) { flex-basis: auto; width: max-content; }
-  .sidebar-drawer:has(.api-sidebar-brand) .toctree-l2 > .reference { padding-right: .25rem; }
+  .sidebar-drawer { flex: 0 0 auto; width: max-content; min-width: 0; }
+  .sidebar-search-container { contain: inline-size; }
+  .sidebar-drawer .toctree-l2 > .reference { padding-right: .25rem; }
   .sidebar-container { width: 100%; }
   .main, .main .content { min-width: 0; }
 }

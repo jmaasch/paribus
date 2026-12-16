@@ -1,9 +1,5 @@
 {% extends "!sidebar/brand.html" %}
 
 {% block brand_content %}
-{% if pagename.startswith("api/") %}
-<span class="sidebar-brand-text api-sidebar-brand">paribus<span class="sidebar-brand-accent">.</span></span>
-{% else %}
-{{ super() }}
-{% endif %}
+<span class="sidebar-brand-text">paribus<span class="sidebar-brand-accent">.</span></span>
 {% endblock brand_content %}
